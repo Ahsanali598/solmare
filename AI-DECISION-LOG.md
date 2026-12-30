@@ -95,4 +95,53 @@ AI tool: Claude Code (model Claude Opus 5.6), working directly in the repository
 
 **Checked by AI:** 46 interface and rule tests, lint, type check and build. 31 page views at 360, 820, 1366 and 1920 px were checked for sideways scrolling, small buttons, cut-off text, console errors and accessibility (axe-core). The walkthrough covers booking, confirming, a declined and an approved payment, a transfer, cancelling, the audit log and hidden private details. Not tested: the map with a real token, a real phone, Safari and Firefox.
 
+**Checked by the team:** the pages were approved on 2026-12-30.
+
+## 2026-12-30: Backend and database
+
+**Asked:** After approving the pages, build the backend and the database.
+
+**Decided**
+
+| Decision | Why | Other options |
+|---|---|---|
+| Plain SQL with Spring's `JdbcClient` | The rules use PostgreSQL features that JPA hides, and the app starts faster | JPA and Hibernate |
+| Lock the villa row, and also use a database constraint | The lock gives a clear message. The constraint is certain. | Only one of the two |
+| The session stores only a staff id | A closed account or changed role works on the next request | Storing the role in the session |
+| Admins create one-time password links | Nobody but the owner knows a password, and no email service is needed | Admins typing passwords |
+| ID documents and home addresses are encrypted in the app | A copy of the database alone does not reveal them. Email and phone stay readable, because search needs them. | Encrypting everything |
+| Tables are in a private schema, with Row Level Security | Two locks against Supabase's public API | The `public` schema |
+| Sample data can reset daily | Visitors to the live site may change it | Read-only sample accounts |
+
+**Problems and fixes**
+
+- The private test database broke after a stuck command was stopped, and every test hung. It was restarted.
+- The CSRF cookie was not sent when the page opened. Spring sends it only when something reads the token. Fixed, and the sign-in tests now use real HTTP, because Spring's test helpers replace this protection.
+- A refused request got "not signed in" (401) instead of "not allowed" (403). A test found it.
+
+**Checked by AI:** 56 tests on a real PostgreSQL, including every endpoint with every role and several people booking one villa at the same moment.
+
+**Checked by the team:** _waiting for review_
+
+## 2026-12-30: Connecting everything and preparing deployment
+
+**Asked:** Continue until the project is complete.
+
+**Decided**
+
+| Decision | Why | Other options |
+|---|---|---|
+| One Vercel project with two services | One address, so cookies stay first-party. Vercel's documentation shows this setup on all plans, as a beta. | Two projects, or Render for the backend |
+| Region Frankfurt for the server | Close to the database, which should be in Frankfurt too | Vercel's default, Washington |
+| Sentry's data collection is switched off | The current version collects user, cookie and address data unless told not to | The defaults |
+| Sample accounts are not shown on the real sign-in page | A public password would let anyone in | Printing it on the page |
+
+**Problems and fixes**
+
+- After signing out, the next person landed on the page the last person had open. The walkthrough found it.
+- CI failed while all tests passed locally. One test left data behind that another needed gone, and GitHub ran them in another order. Reproduced by reversing the order, then fixed.
+- The first version of the data migration script did not merge customers with the same email. Running it on a trial database showed this.
+
+**Checked by AI:** 54 frontend and 60 backend tests. The full booking in Chrome against the real server and database, here and in CI with the deployment image. All 29 pages against the real server at phone and laptop size, and in sample mode at tablet and large size. The database also starts with an ordinary account, as on Supabase. **Not tested yet:** the live site, the map with a real token, a real phone, Safari and Firefox.
+
 **Checked by the team:** _waiting for review_
