@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: solmare
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+# One JSON object per line, so a log service can search the fields.
+logging:
+  structured:
+    format:
+      console: ecs
