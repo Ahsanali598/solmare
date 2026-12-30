@@ -28,6 +28,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run build:sample
       - run: npm run walkthrough
 
   backend:
@@ -55,7 +56,8 @@ jobs:
           cache: maven
       - run: sh mvnw -B verify
 
-  docker:
+  # The image that gets deployed, a real database and the built frontend, used together in Chrome.
+  end-to-end:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -74,11 +76,23 @@ jobs:
         run: docker build -f backend/Dockerfile.vercel -t solmare-backend backend
       - name: Start it and wait for the health check
         run: |
-          export FIELD_ENCRYPTION_KEY=$(openssl rand -base64 32)
-          docker run -d --name api --network host -e FIELD_ENCRYPTION_KEY -e DB_URL=jdbc:postgresql://localhost:5433/solmare solmare-backend
+          export FIELD_ENCRYPTION_KEY=$(openssl rand -base64 32) SAMPLE_PASSWORD=$(openssl rand -hex 16)
+          echo "SAMPLE_PASSWORD=$SAMPLE_PASSWORD" >> "$GITHUB_ENV"
+          docker run -d --name api --network host -e FIELD_ENCRYPTION_KEY -e SAMPLE_DATA=once -e SAMPLE_PASSWORD -e DB_URL=jdbc:postgresql://localhost:5433/solmare solmare-backend
           for i in $(seq 1 30); do
-            curl -fsS http://localhost:8080/actuator/health && exit 0
+            curl -fsS http://localhost:8080/api/health && exit 0
             sleep 2
           done
           docker logs api
           exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Book, pay and cancel a trip in Chrome
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npm run walkthrough -- --live

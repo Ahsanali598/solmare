@@ -34,6 +34,7 @@ export function TripFormPage() {
 function TripForm({ villas, guests, concierges, trip }: Choices) {
   const [params] = useSearchParams();
   const navigate = useNavigate();
+  const user = useUser();
   const { say } = useToast();
   const back = trip ? { to: `/trips/${trip.id}`, label: trip.ref } : { to: '/trips', label: 'All trips' };
 
@@ -89,7 +90,7 @@ function TripForm({ villas, guests, concierges, trip }: Choices) {
             <div className={ui.pair}>
               <SelectField label="Lead guest" value={values.guestId} onChange={set('guestId')} error={errors.guestId} options={pick('Choose a guest', guests)} />
               <TextField label="Number of guests" type="number" min={1} max={40} inputMode="numeric" value={values.partySize} onChange={set('partySize')} error={errors.partySize} />
-              <SelectField label="Concierge" value={values.conciergeId} onChange={set('conciergeId')} error={errors.conciergeId} options={pick('Choose a colleague', concierges)} />
+              <SelectField label="Concierge" disabled={!can(user, 'trips.editAny')} value={values.conciergeId} onChange={set('conciergeId')} error={errors.conciergeId} options={pick('Choose a colleague', concierges)} />
             </div>
           </fieldset>
           <TextArea label="Notes" value={values.notes} onChange={set('notes')} maxLength={1000} hint="Allergies, special requests or anything the team should know." />

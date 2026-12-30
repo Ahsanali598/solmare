@@ -27,6 +27,12 @@ class ErrorHandler {
             "staff_email", new ApiError("Another account already uses this email.", "email"),
             "vehicles_plate", new ApiError("Another vehicle already has this plate.", "plate"));
 
+    private final ErrorReports reports;
+
+    ErrorHandler(ErrorReports reports) {
+        this.reports = reports;
+    }
+
     @ExceptionHandler
     @ResponseStatus(HttpStatus.UNPROCESSABLE_CONTENT)
     ApiError rule(RuleException e) {
@@ -74,6 +80,7 @@ class ErrorHandler {
         // Messages can contain personal data, so log only the type and place.
         var top = e.getStackTrace().length > 0 ? e.getStackTrace()[0] : null;
         log.error("Unexpected {} at {}", e.getClass().getName(), top);
+        reports.send(e);
         return ResponseEntity.internalServerError().body(new ApiError("Something went wrong on our side. Try again."));
     }
 }

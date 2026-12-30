@@ -6,6 +6,7 @@ import { ButtonLink, Empty, Loading } from '../components/ui';
 import { FlagsProvider, useFlags } from '../features/admin/FlagsContext';
 import { AuthProvider, useAuth, useUser } from '../features/auth/AuthContext';
 import { can, type Action } from '../features/auth/permissions';
+import { SetPasswordPage } from '../features/auth/SetPasswordPage';
 import { SignInPage } from '../features/auth/SignInPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { AppShell } from './AppShell';
@@ -39,9 +40,9 @@ const ProfilePage = lazy(() => import('../features/profile/ProfilePage').then((m
 const CreditsPage = lazy(() => import('../features/credits/CreditsPage').then((m) => ({ default: m.CreditsPage })));
 
 function SignedInArea() {
-  const { pathname } = useLocation();
-  const { user } = useAuth();
-  if (!user) return <Navigate to="/sign-in" replace />;
+  const { pathname, search } = useLocation();
+  const { user, left } = useAuth();
+  if (!user) return <Navigate to="/sign-in" replace state={left ? null : { from: pathname + search }} />;
   return <ToastProvider><FlagsProvider><AppShell user={user}><ErrorBoundary key={pathname}><Suspense fallback={<Loading what="the page" />}><Outlet /></Suspense></ErrorBoundary></AppShell></FlagsProvider></ToastProvider>;
 }
 
@@ -59,6 +60,7 @@ export function App() {
     <ErrorBoundary><AuthProvider>
       <Routes>
         <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/set-password" element={<SetPasswordPage />} />
         <Route element={<SignedInArea />}>
           <Route index element={<DashboardPage />} />
           <Route path="tasks" element={<TasksPage />} />

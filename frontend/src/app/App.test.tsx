@@ -13,21 +13,21 @@ const open = (path = '/') => {
 
 const signInAs = async (role: 'Admin' | 'Operations' | 'Concierge') => {
   const user = open();
-  await user.click(screen.getByRole('button', { name: role }));
+  await user.click(await screen.findByRole('button', { name: role }));
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
   await screen.findByRole('heading', { name: 'Arriving today' }, { timeout: 3000 });
   return user;
 };
 
 describe('signing in', () => {
-  it('sends signed-out visitors to the sign-in page', () => {
+  it('sends signed-out visitors to the sign-in page', async () => {
     open('/payments');
-    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeVisible();
   });
 
   it('explains what is missing and moves to the first problem', async () => {
     const user = open();
-    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    await user.click(await screen.findByRole('button', { name: 'Sign in' }));
     expect(screen.getByLabelText('Email')).toHaveFocus();
     expect(screen.getByLabelText('Email')).toHaveAccessibleDescription(/work email/);
     expect(screen.getByLabelText('Password')).toBeInvalid();
@@ -35,10 +35,39 @@ describe('signing in', () => {
 
   it('rejects unknown accounts without saying which part was wrong', async () => {
     const user = open();
-    await user.type(screen.getByLabelText('Email'), 'nobody@solmare.example');
+    await user.type(await screen.findByLabelText('Email'), 'nobody@solmare.example');
     await user.type(screen.getByLabelText('Password'), 'long-enough');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('don’t match');
+  });
+});
+
+describe('after signing in', () => {
+  const signIn = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(await screen.findByRole('button', { name: 'Admin' }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+  };
+
+  it('opens the page the person came for', async () => {
+    const user = open('/fees');
+    await signIn(user);
+    expect(await screen.findByRole('heading', { name: 'Taxes and fees' }, { timeout: 3000 })).toBeVisible();
+  });
+});
+
+describe('choosing a password', () => {
+  it('asks for a long password twice, then sends people to sign in', async () => {
+    window.location.hash = '#sample-token';
+    const user = open('/set-password');
+    await user.type(await screen.findByLabelText('New password'), 'too short');
+    await user.click(screen.getByRole('button', { name: 'Save password' }));
+    expect(screen.getByText('Use at least 12 characters.')).toBeVisible();
+    await user.clear(screen.getByLabelText('New password'));
+    await user.type(screen.getByLabelText('New password'), 'a long enough password');
+    await user.type(screen.getByLabelText('Repeat the password'), 'a long enough password');
+    await user.click(screen.getByRole('button', { name: 'Save password' }));
+    expect(await screen.findByText(/Your password is saved/)).toBeVisible();
+    window.location.hash = '';
   });
 });
 

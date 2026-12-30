@@ -25,7 +25,7 @@ class SecurityConfig {
     SecurityFilterChain apiSecurity(HttpSecurity http, StaffRepository staff) throws Exception {
         return http
                 .authorizeHttpRequests(requests -> requests
-                        .requestMatchers("/actuator/health/**").permitAll()
+                        .requestMatchers("/api/health/**").permitAll()
                         .requestMatchers("/api/session").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/password").permitAll()
                         // The services check roles too. This is a second lock on the admin area.

@@ -1,5 +1,5 @@
 // Builds screenshots of the finished pages and checks each one for sideways scrolling and console errors.
-// Run `npm run build` first, then `node scripts/screenshots.mjs [output folder]`. Uses the installed Chrome.
+// Run `npm run build:sample` first, then `node scripts/screenshots.mjs [output folder]`. Uses the installed Chrome.
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
@@ -9,7 +9,7 @@ const sizes = { phone: [360, 780], tablet: [820, 1180], laptop: [1366, 768], lar
 const problems = [];
 
 await mkdir(out, { recursive: true });
-const server = await preview({ preview: { port: 4319, strictPort: true } });
+const server = await preview({ build: { outDir: 'dist-sample' }, preview: { port: 4319, strictPort: true } });
 const url = server.resolvedUrls.local[0];
 const browser = await chromium.launch({ channel: 'chrome' });
 

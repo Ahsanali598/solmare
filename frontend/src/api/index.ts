@@ -1,12 +1,16 @@
-import { mockApi } from '../mocks/mockApi';
+import { restApi } from './restApi';
 import type {
   AuditEntry, Block, Contact, ContactInput, CrmEntry, Dashboard, FeeRule, FeeRuleInput, Flag, FlagKey, Page, Payment, Quote, Role,
   StaffAccount, Task, Transfer, TransferInput, Trip, TripFilter, TripInput, TripStatus, User, Vehicle, VehicleInput, Villa, VillaInput,
 } from './types';
 
-/** What the screens need from the server. The REST version will replace the mock here. */
+/** What the screens need from the server. */
 export interface Api {
+  /** Null when nobody is signed in. */
+  getSession(): Promise<User | null>;
   signIn(email: string, password: string): Promise<User>;
+  signOut(): Promise<void>;
+  setPassword(token: string, password: string): Promise<void>;
   getDashboard(): Promise<Dashboard>;
 
   getTasks(): Promise<Task[]>;
@@ -49,6 +53,8 @@ export interface Api {
   /** People trips can be assigned to. Every role may read this short list. */
   getConcierges(): Promise<Pick<User, 'id' | 'name'>[]>;
   saveStaff(input: { name: string; email: string; role: Role; active: boolean }, id?: string): Promise<StaffAccount>;
+  /** A one-time code for choosing a password. */
+  makePasswordLink(staffId: string): Promise<string>;
   getFlags(): Promise<Flag[]>;
   setFlag(key: FlagKey, on: boolean): Promise<Flag[]>;
   getAudit(search?: string): Promise<AuditEntry[]>;
@@ -56,4 +62,6 @@ export interface Api {
   syncCrm(): Promise<CrmEntry[]>;
 }
 
-export const api: Api = mockApi;
+/** Sample mode runs without a server, for tests and design checks. Other builds leave the sample data out. */
+export const sampleMode = import.meta.env.MODE === 'sample' || import.meta.env.MODE === 'test';
+export const api: Api = import.meta.env.MODE === 'sample' || import.meta.env.MODE === 'test' ? (await import('../mocks/mockApi')).mockApi : restApi;

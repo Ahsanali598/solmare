@@ -1,40 +1,56 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../../api';
+import { onSignedOut } from '../../api/restApi';
 import type { User } from '../../api/types';
+import { LoadError, Loading } from '../../components/ui';
 
 interface Auth {
   user: User | null;
+  /** True when the server ended the session, rather than the person. */
+  ended: boolean;
+  /** True after someone signs out on purpose, so the next person starts on the dashboard. */
+  left: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => void;
 }
 
 const AuthContext = createContext<Auth | null>(null);
 
-// Only for the mock. The real app asks the server who is signed in, using an httpOnly cookie.
-const STORAGE_KEY = 'solmare-sample-user';
-
-const savedUser = (): User | null => {
-  try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? 'null');
-  } catch {
-    return null;
-  }
-};
-
+/** Asks the server who is signed in. The session itself is in a cookie that scripts cannot read. */
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(savedUser);
+  const [state, setState] = useState<{ user: User | null; ended?: boolean; left?: boolean } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [slow, setSlow] = useState(false);
+
+  const check = useCallback(() => {
+    setFailed(false);
+    api.getSession().then((user) => setState({ user }), () => setFailed(true));
+  }, []);
+  useEffect(() => {
+    onSignedOut(() => setState((old) => (old?.user ? { user: null, ended: true } : old)));
+    // A free server sleeps when nobody uses it and needs up to a minute to wake.
+    const timer = window.setTimeout(() => setSlow(true), 4000);
+    check();
+    return () => window.clearTimeout(timer);
+  }, [check]);
+
+  const user = state?.user ?? null;
+  const ended = state?.ended ?? false;
+  const left = state?.left ?? false;
   const auth = useMemo<Auth>(() => ({
     user,
-    async signIn(email, password) {
-      const signedIn = await api.signIn(email, password);
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(signedIn));
-      setUser(signedIn);
-    },
+    ended,
+    left,
+    async signIn(email, password) { setState({ user: await api.signIn(email, password) }); },
     signOut() {
-      sessionStorage.removeItem(STORAGE_KEY);
-      setUser(null);
+      // Leave at once. If the server cannot be told, its session still ends by itself.
+      setState({ user: null, left: true });
+      api.signOut().catch(() => {});
     },
-  }), [user]);
+  }), [user, ended, left]);
+
+  if (failed) return <main className="alone"><LoadError what="Solmare" onRetry={check} wholePage /></main>;
+  if (!state) return <main className="alone"><h1 className="visually-hidden">Solmare</h1><Loading what="Solmare" />{slow && <p role="status">The server is waking up. This can take a minute.</p>}</main>;
   return <AuthContext value={auth}>{children}</AuthContext>;
 }
 

@@ -1,14 +1,17 @@
 // Follows real work from start to end in Chrome: book, confirm, pay, arrange a transfer, cancel, and check the audit log.
-// Needs `npm run build` first.
+// Needs `npm run build:sample` first. With --live it uses the normal build and the real server on port 8080,
+// and needs SAMPLE_PASSWORD, the password the server loaded its sample accounts with.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 
-const axe = createRequire(import.meta.url).resolve('axe-core/axe.min.js');
-const server = await preview({ preview: { port: 0 } });
+const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
+const live = process.argv.includes('--live');
+const server = await preview({ build: { outDir: live ? 'dist' : 'dist-sample' }, preview: { port: 0 } });
 const browser = await chromium.launch({ channel: 'chrome' });
-const page = await browser.newPage({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce', bypassCSP: true });
+const page = await browser.newPage({ viewport: { width: 390, height: 800 }, reducedMotion: 'reduce' });
 page.setDefaultTimeout(8000);
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -17,7 +20,7 @@ const button = (name) => page.getByRole('button', { name, exact: true });
 const toast = (text) => page.getByText(text).waitFor();
 const step = (text) => console.log(`ok  ${text}`);
 const accessible = async (where) => {
-  await page.addScriptTag({ path: axe });
+  await page.evaluate(axe);
   const { violations } = await page.evaluate(() => window.axe.run());
   assert.deepEqual(violations.map((v) => `${v.id}: ${v.nodes[0].target}`), [], where);
 };
@@ -30,7 +33,10 @@ const goTo = async (section, link) => {
   await menu.getByRole('link', { name: link, exact: true }).click();
 };
 const signIn = async (role) => {
-  await button(role).click();
+  if (live) {
+    await page.getByLabel('Email').fill(`${role.toLowerCase()}@solmare.example`);
+    await page.getByLabel('Password', { exact: true }).fill(process.env.SAMPLE_PASSWORD);
+  } else await button(role).click();
   await button('Sign in').click();
   await page.getByRole('heading', { name: 'Arriving today' }).waitFor();
 };
@@ -107,6 +113,18 @@ await page.getByRole('heading', { name: 'Haruto Tanabe' }).waitFor();
 assert.equal(await page.getByText('Hidden for your role').count(), 2);
 step('private details are hidden from the concierge');
 
+if (live) {
+  await page.reload();
+  await page.getByRole('heading', { name: 'Haruto Tanabe' }).waitFor();
+  step('a reload keeps the person signed in');
+  await page.context().clearCookies();
+  await goTo('People', 'Owners');
+  await page.getByText('You were signed out').waitFor();
+  step('an ended session leads to the sign-in page with an explanation');
+  // The browser itself reports the two kinds of refusal this script causes on purpose.
+  assert.equal(errors.filter((e) => e.includes('status of 422')).length, 1);
+  errors.splice(0, errors.length, ...errors.filter((e) => !/status of 4(01|22)/.test(e)));
+}
 assert.deepEqual(errors, []);
 await browser.close();
 await server.close();

@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:sample": "vite --mode sample",
+    "build:sample": "vite build --mode sample --outDir dist-sample",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "lint": "eslint .",
@@ -17,6 +19,7 @@
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.1",
     "@fontsource/cormorant-garamond": "^6.0.1",
+    "@sentry/browser": "^11.30.0",
     "lucide-react": "^1.97.0",
     "mapbox-gl": "^3.37.1",
     "react": "^19.3.1",

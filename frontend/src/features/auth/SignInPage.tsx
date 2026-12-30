@@ -1,11 +1,13 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
+import { sampleMode } from '../../api';
 import { roleNames } from '../../app/navigation';
 import { Photo } from '../../components/Photo';
-import { sampleUsers } from '../../mocks/data';
 import { useAuth } from './AuthContext';
 import styles from './SignInPage.module.css';
+
+const sampleUsers = import.meta.env.MODE === 'sample' || import.meta.env.MODE === 'test' ? (await import('../../mocks/data')).sampleUsers : [];
 
 interface Errors { email?: string; password?: string; form?: string }
 
@@ -15,7 +17,8 @@ const validate = (email: string, password: string): Errors => ({
 });
 
 export function SignInPage() {
-  const { user, signIn } = useAuth();
+  const { user, signIn, ended } = useAuth();
+  const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
@@ -24,7 +27,7 @@ export function SignInPage() {
   const emailInput = useRef<HTMLInputElement>(null);
   const passwordInput = useRef<HTMLInputElement>(null);
 
-  if (user) return <Navigate to="/" replace />;
+  if (user) return <Navigate to={from} replace />;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -55,6 +58,7 @@ export function SignInPage() {
             <p className={styles.lead}>Sign in to look after today’s guests.</p>
           </div>
 
+          {ended && !errors.form && <p className={styles.formError} role="status">You were signed out. Sign in again to carry on.</p>}
           {errors.form && <p className={styles.formError} role="alert">{errors.form}</p>}
 
           <div className={styles.field}>
@@ -80,7 +84,7 @@ export function SignInPage() {
 
           <button type="submit" className={styles.submit} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
 
-          <fieldset className={styles.samples}>
+          {sampleMode && <fieldset className={styles.samples}>
             <legend>Design sample: fill in a role</legend>
             {sampleUsers.map((sample) => (
               <button key={sample.role} type="button"
@@ -88,7 +92,7 @@ export function SignInPage() {
                 {roleNames[sample.role]}
               </button>
             ))}
-          </fieldset>
+          </fieldset>}
         </form>
       </main>
     </div>

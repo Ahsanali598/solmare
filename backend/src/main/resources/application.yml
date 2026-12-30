@@ -39,6 +39,10 @@ server:
 management:
   endpoints:
     web:
+      # Under /api, because the host sends only those addresses to this service.
+      base-path: /api
+      discovery:
+        enabled: false
       exposure:
         include: health
   endpoint:
@@ -52,6 +56,10 @@ logging:
     format:
       console: ecs
 solmare:
+  # Empty turns error reports off.
+  sentry-dsn: ${SENTRY_DSN:}
+  # Vercel and Render each name the running commit.
+  release: ${VERCEL_GIT_COMMIT_SHA:${RENDER_GIT_COMMIT:local}}
   # Decides what "today" means for arrivals and departures.
   zone: ${APP_ZONE:Europe/Rome}
   # 32 random bytes in base64. Encrypts ID documents and home addresses.

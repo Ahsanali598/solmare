@@ -72,7 +72,7 @@ cd backend
 ./mvnw spring-boot:run
 ```
 
-The health check is at `http://localhost:8080/actuator/health`.
+The health check is at `http://localhost:8080/api/health`.
 
 On Windows, if Maven reports `PKIX path building failed`, an antivirus is inspecting HTTPS traffic. Set `MAVEN_OPTS=-Djavax.net.ssl.trustStoreType=Windows-ROOT` so Java trusts the same certificates as Windows.
 

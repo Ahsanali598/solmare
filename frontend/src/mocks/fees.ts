@@ -1,7 +1,7 @@
 import type { FeeLine, FeeRule, Quote } from '../api/types';
 import { euros } from '../lib/money';
 
-/** Sample version of the calculation. The Java service will be the one that counts. */
+/** Sample version of the calculation. The Java service is the one that counts. */
 export function calculateQuote(nightlyCents: number, nights: number, guests: number, rules: FeeRule[]): Quote {
   const rent = nightlyCents * nights;
   const lines: FeeLine[] = [{ label: 'Villa rental', detail: `${nights} × ${euros(nightlyCents)}`, cents: rent }];

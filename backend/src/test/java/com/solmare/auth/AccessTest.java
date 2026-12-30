@@ -120,8 +120,8 @@ class AccessTest extends ApiTest {
 
     @Test
     void healthIsPublicAndUnknownAddressesArePrivate() throws Exception {
-        read(null, "/actuator/health").andExpect(status().isOk()).andExpect(header().string("X-Frame-Options", "DENY")).andExpect(jsonPath("$.components").doesNotExist());
-        read(null, "/actuator/env").andExpect(status().isUnauthorized());
+        read(null, "/api/health").andExpect(status().isOk()).andExpect(header().string("X-Frame-Options", "DENY")).andExpect(jsonPath("$.components").doesNotExist());
+        read(null, "/api/env").andExpect(status().isUnauthorized());
         read(null, "/api/anything").andExpect(status().isUnauthorized());
         read(ADMIN, "/api/anything").andExpect(status().isNotFound());
         read(ADMIN, "/api/trips/" + UUID.randomUUID()).andExpect(status().isNotFound());

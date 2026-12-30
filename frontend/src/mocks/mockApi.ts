@@ -6,7 +6,7 @@ import { euros } from '../lib/money';
 import * as db from './data';
 import { calculateQuote } from './fees';
 
-/** Stands in for the server until the backend exists. Changes last until the page is reloaded. */
+/** Stands in for the server in tests and design checks. Changes last until the page is reloaded. */
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const PAGE_SIZE = 10;
@@ -22,7 +22,8 @@ const contactById = (id: string) => need(db.contacts.find((c) => c.id === id));
 const tripById = (id: string) => need(db.trips.find((t) => t.id === id));
 const vehicleById = (id: string) => need(db.vehicles.find((v) => v.id === id));
 
-const currentUser = (): User | null => JSON.parse(sessionStorage.getItem('solmare-sample-user') ?? 'null');
+const USER_KEY = 'solmare-sample-user';
+const currentUser = (): User | null => JSON.parse(sessionStorage.getItem(USER_KEY) ?? 'null');
 
 function record(action: string, subject: string, detail = '') {
   db.audit.unshift({ id: newId(), at: new Date().toISOString(), who: currentUser()?.name ?? 'System', action, subject, detail });
@@ -100,8 +101,16 @@ export const mockApi: Api = {
     await wait(500);
     const user = db.staff.find((u) => u.active && u.email === email.trim().toLowerCase());
     if (!user || password.length < 8) throw new Error('That email and password don’t match. Check both and try again.');
-    return { id: user.id, name: user.name, email: user.email, role: user.role };
+    const signedIn = { id: user.id, name: user.name, email: user.email, role: user.role };
+    sessionStorage.setItem(USER_KEY, JSON.stringify(signedIn));
+    return signedIn;
   },
+  getSession: async () => currentUser(),
+  signOut: async () => sessionStorage.removeItem(USER_KEY),
+  setPassword: (token, password) => write(() => {
+    if (password.length < 12) throw new RuleError('Use at least 12 characters.', 'password');
+    if (token !== 'sample-token') throw new RuleError('This link has expired or was already used. Ask an admin for a new one.');
+  }),
 
   getDashboard: () => read(() => {
     const now = today();
@@ -301,6 +310,7 @@ export const mockApi: Api = {
     record(id ? 'Updated' : 'Created', `Staff account ${account.name}`, account.role.toLowerCase());
     return account;
   }),
+  makePasswordLink: () => write(() => 'sample-token'),
   getFlags: () => read(() => db.flags).then((flags) => (flags.length ? flags : structuredClone(db.flags))),
   setFlag: (key, on) => write(() => {
     const flag = need(db.flags.find((f) => f.key === key));
