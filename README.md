@@ -10,7 +10,7 @@ A back-office web application for the operations and concierge staff of a luxury
 | Backend and database | Done |
 | Pages connected to the server | Done. A full booking runs in Chrome against the real server on every push. |
 | Villa map | Built, but not tested with a real Mapbox token yet |
-| Live site | Not deployed yet. See [the steps](docs/DEPLOYMENT.md). |
+| Live site | <https://solmare-sandy.vercel.app>, on Vercel and Supabase ([how it was set up](docs/DEPLOYMENT.md)). Ask the team for a sample account. |
 
 More to read: [architecture and ER diagram](ARCHITECTURE.md), [security](SECURITY.md), [viva notes](VIVA-NOTES.md), [AI decision log](AI-DECISION-LOG.md), [moving the old data](docs/migration/README.md).
 

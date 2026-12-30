@@ -145,3 +145,18 @@ AI tool: Claude Code (model Claude Opus 5.6), working directly in the repository
 **Checked by AI:** 54 frontend and 60 backend tests. The full booking in Chrome against the real server and database, here and in CI with the deployment image. All 29 pages against the real server at phone and laptop size, and in sample mode at tablet and large size. The database also starts with an ordinary account, as on Supabase. **Not tested yet:** the live site, the map with a real token, a real phone, Safari and Firefox.
 
 **Checked by the team:** _waiting for review_
+
+## 2026-12-30: Going online
+
+**Asked:** Help put the site online and test it.
+
+**Done by a team member:** created the Supabase project, made and entered all secrets, and deployed on Vercel. The AI filled in only the settings that are not secret.
+
+**Problems and fixes**
+
+- The server stopped three times while starting, because the database password, the encryption key and the sample password each arrived empty or too short. The server's checks named each one in the log. The deployment guide now lists these messages.
+- Vercel's log page looked empty, because the clock of the computer in use was 12 hours slow.
+
+**Checked by AI, from outside, without signing in:** the health check, the security headers, HTTPS, 15 private addresses (all refused), five wrong passwords and then the lockout, a request without the CSRF header (refused), no access for other sites, and no database details in the page's code. **Not tested yet:** the pages after signing in on the live site, the map with a real token, a real phone, Safari and Firefox.
+
+**Checked by the team:** _waiting for review_

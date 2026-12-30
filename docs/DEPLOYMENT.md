@@ -65,6 +65,18 @@ After that, every push to `main` updates the site.
 - Supabase pauses a free project after about a week without use. Open the site during the week before the viva, or choose **Restore project** in Supabase.
 - With `SAMPLE_DATA=daily`, everything typed in is wiped on the first start of each day.
 
+## If the server does not start
+
+`/api/health` then shows `FUNCTION_INVOCATION_FAILED`. Open **Logs** in the Vercel project and look for the last `ERROR`:
+
+| Message | Fix |
+|---|---|
+| `no password was provided` | `DB_PASSWORD` is empty |
+| `Set FIELD_ENCRYPTION_KEY to 32 random bytes` | The key is empty or has the wrong length. It has 44 characters and ends with `=`. |
+| `Set SAMPLE_PASSWORD to at least 12 characters` | It is empty or too short |
+
+After changing a variable, choose **Redeploy**. The logs page looks empty if your computer's clock is wrong.
+
 ## If Vercel cannot run the backend
 
 Its container support is a beta. Render's free plan is the fallback:
