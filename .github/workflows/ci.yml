@@ -32,6 +32,17 @@ jobs:
 
   backend:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: solmare
+          POSTGRES_DB: solmare_test
+          # The database lives only as long as this job.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5433:5432
+        options: --health-cmd "pg_isready -U solmare" --health-interval 2s --health-timeout 3s --health-retries 20
     defaults:
       run:
         working-directory: backend
@@ -46,13 +57,25 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: solmare
+          POSTGRES_DB: solmare
+          # The database lives only as long as this job.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5433:5432
+        options: --health-cmd "pg_isready -U solmare" --health-interval 2s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - name: Build the backend image
         run: docker build -f backend/Dockerfile.vercel -t solmare-backend backend
       - name: Start it and wait for the health check
         run: |
-          docker run -d --name api -p 8080:8080 solmare-backend
+          export FIELD_ENCRYPTION_KEY=$(openssl rand -base64 32)
+          docker run -d --name api --network host -e FIELD_ENCRYPTION_KEY -e DB_URL=jdbc:postgresql://localhost:5433/solmare solmare-backend
           for i in $(seq 1 30); do
             curl -fsS http://localhost:8080/actuator/health && exit 0
             sleep 2

@@ -1,0 +1,17 @@
+# Laid over the real settings during tests.
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5433/solmare_test}
+    username: ${TEST_DB_USER:solmare}
+    password: ${TEST_DB_PASSWORD:}
+  flyway:
+    clean-disabled: false
+logging:
+  structured:
+    format:
+      console: ""
+solmare:
+  # Readable on purpose: "test-key-only-not-for-production", used by tests alone.
+  encryption-key: dGVzdC1rZXktb25seS1ub3QtZm9yLXByb2R1Y3Rpb24=
+  sample-data: once
+  sample-password: tests-only-password
