@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import type { Movement } from '../../api/types';
 import { Photo } from '../../components/Photo';
 import { useTilt } from '../../components/useTilt';
@@ -20,7 +21,7 @@ export function Movements({ arrivals, departures }: { arrivals: Movement[]; depa
           {departures.map((d) => (
             <li key={d.tripRef}>
               <time>{d.time}</time>
-              <div><strong>{d.guest}</strong><span>{d.villa.name}, {d.villa.place}</span></div>
+              <div><Link to={`/trips/${d.tripId}`}>{d.guest}</Link><span>{d.villa.name}, {d.villa.place}</span></div>
               <span className={styles.transfer}>{d.transfer ?? 'No transfer booked'}</span>
               <span className={styles.ref}>{d.tripRef}</span>
             </li>
@@ -39,7 +40,7 @@ function ArrivalCard({ arrival }: { arrival: Movement }) {
         <Photo name={arrival.villa.photo} alt="" sizes="(min-width: 900px) 32vw, 100vw" />
       </div>
       <div className={styles.cardText}>
-        <div className={styles.cardTop}><h3>{arrival.villa.name}</h3><time>{arrival.time}</time></div>
+        <div className={styles.cardTop}><h3><Link to={`/trips/${arrival.tripId}`} className={styles.cardLink}>{arrival.villa.name}</Link></h3><time>{arrival.time}</time></div>
         <p>{arrival.guest}, {count(arrival.partySize, 'guest')}, {count(arrival.nights, 'night')}</p>
         <p className={styles.transfer}>{arrival.transfer ?? 'No transfer booked'}</p>
       </div>

@@ -1,12 +1,12 @@
 import { Photo } from '../../components/Photo';
+import { PageHead } from '../../components/ui';
 import { credits } from './credits';
 import styles from './CreditsPage.module.css';
 
 export function CreditsPage() {
   return (
     <>
-      <h1 className={styles.title}>Photo credits</h1>
-      <p className={styles.lead}>Photographs are used under the free Unsplash License. The villas in this app are invented.</p>
+      <PageHead title="Photo credits" lead="Photographs are used under the free Unsplash License. The villas in this app are invented." />
       <ul className={styles.grid}>
         {credits.map((credit) => (
           <li key={credit.id}>

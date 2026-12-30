@@ -22,3 +22,10 @@
   .rows li { grid-template-columns: 6rem 1.2fr 1fr auto; align-items: center; }
   .rows .transfer, .rows .ref { grid-column: auto; }
 }
+
+/* The whole card is clickable, while screen readers hear one short link. */
+.card { position: relative; }
+.cardLink { text-decoration: none; }
+.cardLink::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+.rows div a { font-weight: 600; text-decoration: none; width: fit-content; }
+.rows div a:hover { text-decoration: underline; text-underline-offset: 3px; }

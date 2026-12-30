@@ -1,0 +1,28 @@
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.75rem; perspective: 1400px; }
+.card { position: relative; background: var(--paper); border-radius: 10px; overflow: hidden; box-shadow: var(--lift); transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)); transition: transform 0.35s ease-out, box-shadow 0.35s; }
+.card:hover { box-shadow: var(--lift-high); }
+.frame { aspect-ratio: 3 / 2; overflow: hidden; background: var(--linen); }
+.frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
+.card:hover .frame img { transform: scale(1.04); }
+.words { padding: 1.25rem 1.4rem 1.4rem; }
+.words h2 { font-size: 1.75rem; }
+.words h2 a { text-decoration: none; }
+.words h2 a::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
+.words p { color: var(--muted); }
+.words .facts { display: flex; justify-content: space-between; gap: 1rem; color: var(--charcoal); margin-top: 0.7rem; }
+
+.gallery { display: grid; gap: 0.75rem; margin-bottom: 1.75rem; }
+.main { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; }
+.thumbs { display: flex; gap: 0.75rem; }
+.thumbs button { flex: 1; max-width: 200px; border-radius: var(--radius); overflow: hidden; opacity: 0.72; transition: opacity 0.2s; }
+.thumbs button:hover, .thumbs button[aria-pressed='true'] { opacity: 1; }
+.thumbs button[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--ivory), 0 0 0 4px var(--teal); }
+.thumbs img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+
+.map { width: 100%; height: 320px; border-radius: var(--radius); overflow: hidden; }
+.mapLarge { height: min(70vh, 680px); border-radius: 10px; box-shadow: var(--lift); }
+.mapNote { background: var(--linen); border-radius: var(--radius); padding: 1.25rem; display: grid; gap: 0.3rem; }
+.mapPage { display: grid; gap: 1.75rem; }
+.pin { width: 44px; height: 44px; display: grid; place-items: center; }
+.pin::before { content: ''; width: 20px; height: 20px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--terracotta); border: 2px solid var(--paper); box-shadow: 0 3px 8px rgb(20 14 6 / 40%); }
+@media (min-width: 700px) { .main { aspect-ratio: 16 / 9; } }

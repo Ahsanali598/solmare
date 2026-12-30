@@ -38,6 +38,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext value={auth}>{children}</AuthContext>;
 }
 
+/** For pages that only exist inside the signed-in area. */
+export function useUser() {
+  const { user } = useAuth();
+  if (!user) throw new Error('This page needs a signed-in user');
+  return user;
+}
+
 export function useAuth() {
   const auth = useContext(AuthContext);
   if (!auth) throw new Error('useAuth needs an AuthProvider');

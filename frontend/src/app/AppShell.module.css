@@ -30,7 +30,8 @@ main:focus { outline: none; }
 .account { position: fixed; inset: calc(var(--header) - 6px) var(--gutter) auto auto; margin: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--charcoal); box-shadow: var(--lift-high); padding: 1.1rem 1.25rem 0.6rem; min-width: 230px; }
 .account:popover-open { display: grid; }
 .account span { color: var(--muted); font-size: 0.92rem; }
-.account button { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; margin-top: 0.7rem; border-top: 1px solid var(--line); }
+.account a { display: flex; align-items: center; min-height: 44px; margin-top: 0.4rem; }
+.account button { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; border-top: 1px solid var(--line); }
 .account button:hover { color: var(--terracotta-ink); }
 
 .footer { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem var(--gutter) 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; }

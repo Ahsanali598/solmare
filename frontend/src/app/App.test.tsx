@@ -1,7 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import type { Role } from '../api/types';
+import { sampleUsers } from '../mocks/data';
 import { App } from './App';
 
 const open = (path = '/') => {
@@ -68,4 +70,64 @@ describe('dashboard', () => {
     await user.click(screen.getByRole('checkbox', { name: /Turnaround inspection/ }));
     expect(screen.getByText('4 of 5 still to do.')).toBeInTheDocument();
   });
+});
+
+describe('page access', () => {
+  const visit = (role: Role, path: string) => {
+    sessionStorage.setItem('solmare-sample-user', JSON.stringify(sampleUsers.find((u) => u.role === role)));
+    return open(path);
+  };
+  const refused = () => screen.findByRole('heading', { name: 'Your role can’t open this page' }, { timeout: 5000 });
+
+  it.each<[Role, string]>([
+    ['CONCIERGE', '/trips/new'], ['CONCIERGE', '/villas/corte/edit'], ['CONCIERGE', '/payments'], ['CONCIERGE', '/fees'], ['CONCIERGE', '/admin/users'],
+    // t2058 is assigned to a different concierge.
+    ['CONCIERGE', '/trips/t2058/edit'],
+    ['OPERATIONS', '/admin/audit'], ['OPERATIONS', '/admin/flags'],
+  ])('%s cannot open %s', async (role, path) => {
+    visit(role, path);
+    expect(await refused()).toBeVisible();
+  });
+
+  it('lets a concierge edit a trip assigned to them', async () => {
+    visit('CONCIERGE', '/trips/t2055/edit');
+    expect(await screen.findByRole('heading', { name: 'Edit trip' }, { timeout: 5000 })).toBeVisible();
+  });
+
+  it('shows operations the fee rules without edit buttons', async () => {
+    visit('OPERATIONS', '/fees');
+    await screen.findByText('Tourist tax', {}, { timeout: 5000 });
+    expect(screen.queryByRole('button', { name: /Edit|Add rule/ })).toBeNull();
+  });
+
+  it('shows a double booking beside the date field', async () => {
+    const user = visit('ADMIN', '/trips/new?villa=oleandra');
+    await user.selectOptions(await screen.findByLabelText('Lead guest', {}, { timeout: 5000 }), 'Jonas Rask');
+    await user.selectOptions(screen.getByLabelText('Concierge'), 'Ines Corvara');
+    const [start, end] = [screen.getByLabelText('Arrival date'), screen.getByLabelText('Departure date')];
+    // Two days into the Beaumarchand stay.
+    const iso = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('sv-SE'); };
+    fireEvent.change(start, { target: { value: iso(2) } });
+    fireEvent.change(end, { target: { value: iso(5) } });
+    await user.click(screen.getByRole('button', { name: 'Create trip' }));
+    expect(await screen.findByText(/already booked .*SM-2058/)).toBeInTheDocument();
+    expect(start).toBeInvalid();
+  });
+
+  it('removes a feature from the menu when it is turned off', async () => {
+    const user = visit('ADMIN', '/admin/flags');
+    await user.click(await screen.findByRole('switch', { name: /Transfers and vehicles/ }, { timeout: 5000 }));
+    await screen.findByText('Transfers and vehicles turned off');
+    await user.click(screen.getByRole('button', { name: 'Menu' }));
+    expect(within(screen.getByRole('dialog', { name: 'Menu' })).queryByRole('button', { name: 'Transport' })).toBeNull();
+  });
+});
+
+it('moves between pages when the browser returns a promise from scrollTo', async () => {
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation((() => Promise.resolve()) as unknown as typeof window.scrollTo);
+  sessionStorage.setItem('solmare-sample-user', JSON.stringify(sampleUsers[0]));
+  const user = open('/');
+  await user.click(await screen.findByRole('link', { name: 'Trips' }));
+  expect(await screen.findByRole('heading', { name: 'Trips' }, { timeout: 5000 })).toBeVisible();
+  scroll.mockRestore();
 });

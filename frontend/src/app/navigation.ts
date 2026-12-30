@@ -2,23 +2,23 @@ import {
   BadgeEuro, Building2, CalendarDays, CalendarRange, CarFront, CreditCard, History, House, ListChecks,
   Luggage, MapPinned, Plus, RefreshCw, Route, ToggleLeft, UserRound, UsersRound, type LucideIcon,
 } from 'lucide-react';
-import type { Role } from '../api/types';
+import type { FlagKey, Role } from '../api/types';
+import { can, type Action } from '../features/auth/permissions';
 
 export interface NavItem {
   label: string;
   to: string;
   icon: LucideIcon;
-  /** Roles that see the link. Hiding it is a courtesy: the server enforces access. */
-  roles?: Role[];
+  /** Needed to see the link. Hiding it is a courtesy: the server enforces access. */
+  action?: Action;
+  /** Feature that must be on. */
+  flag?: FlagKey;
 }
 
 export interface NavSection {
   label: string;
   items: NavItem[];
-  roles?: Role[];
 }
-
-const tripCreators: Role[] = ['ADMIN', 'OPERATIONS'];
 
 const sections: NavSection[] = [
   {
@@ -32,8 +32,8 @@ const sections: NavSection[] = [
     label: 'Trips',
     items: [
       { label: 'All trips', to: '/trips', icon: Luggage },
-      { label: 'Calendar', to: '/trips/calendar', icon: CalendarDays },
-      { label: 'New trip', to: '/trips/new', icon: Plus, roles: tripCreators },
+      { label: 'Calendar', to: '/trips/calendar', icon: CalendarDays, flag: 'trip-calendar' },
+      { label: 'New trip', to: '/trips/new', icon: Plus, action: 'trips.create' },
     ],
   },
   {
@@ -41,7 +41,7 @@ const sections: NavSection[] = [
     items: [
       { label: 'All villas', to: '/villas', icon: Building2 },
       { label: 'Availability', to: '/villas/availability', icon: CalendarRange },
-      { label: 'Map', to: '/villas/map', icon: MapPinned },
+      { label: 'Map', to: '/villas/map', icon: MapPinned, flag: 'villa-map' },
     ],
   },
   {
@@ -54,45 +54,42 @@ const sections: NavSection[] = [
   {
     label: 'Transport',
     items: [
-      { label: 'Transfers', to: '/transfers', icon: Route },
-      { label: 'Vehicles', to: '/vehicles', icon: CarFront },
+      { label: 'Transfers', to: '/transfers', icon: Route, flag: 'transfers' },
+      { label: 'Vehicles', to: '/vehicles', icon: CarFront, flag: 'transfers' },
     ],
   },
   {
     label: 'Finance',
-    roles: ['ADMIN', 'OPERATIONS'],
     items: [
-      { label: 'Payments', to: '/payments', icon: CreditCard },
-      { label: 'Taxes and fees', to: '/fees', icon: BadgeEuro },
+      { label: 'Payments', to: '/payments', icon: CreditCard, action: 'payments.list', flag: 'payments' },
+      { label: 'Taxes and fees', to: '/fees', icon: BadgeEuro, action: 'fees.view' },
     ],
   },
   {
     label: 'Administration',
-    roles: ['ADMIN'],
     items: [
-      { label: 'Staff accounts', to: '/admin/users', icon: UsersRound },
-      { label: 'Feature flags', to: '/admin/flags', icon: ToggleLeft },
-      { label: 'CRM sync', to: '/admin/crm', icon: RefreshCw },
-      { label: 'Audit log', to: '/admin/audit', icon: History },
+      { label: 'Staff accounts', to: '/admin/users', icon: UsersRound, action: 'admin' },
+      { label: 'Feature flags', to: '/admin/flags', icon: ToggleLeft, action: 'admin' },
+      { label: 'CRM sync', to: '/admin/crm', icon: RefreshCw, action: 'admin', flag: 'crm-sync' },
+      { label: 'Audit log', to: '/admin/audit', icon: History, action: 'admin' },
     ],
   },
 ];
 
-const allows = (role: Role) => ({ roles }: { roles?: Role[] }) => !roles || roles.includes(role);
+type IsOn = (flag: FlagKey) => boolean;
+const visible = (role: Role, isOn: IsOn) => ({ action, flag }: Pick<NavItem, 'action' | 'flag'>) =>
+  (!action || can({ role }, action)) && (!flag || isOn(flag));
 
-export const canCreateTrips = (role: Role) => tripCreators.includes(role);
+/** The menu for one person: links they may use, without empty sections. */
+export const sectionsFor = (role: Role, isOn: IsOn) =>
+  sections.map((s) => ({ ...s, items: s.items.filter(visible(role, isOn)) })).filter((s) => s.items.length > 0);
 
-export const sectionsFor = (role: Role) =>
-  sections.filter(allows(role)).map((s) => ({ ...s, items: s.items.filter(allows(role)) }));
-
-export const labelFor = (path: string) =>
-  sections.flatMap((s) => s.items).find((item) => item.to === path)?.label;
-
-export const quickLinks = [
+const quickLinks: Pick<NavItem, 'label' | 'to' | 'flag' | 'action'>[] = [
   { label: 'Dashboard', to: '/' },
   { label: 'Trips', to: '/trips' },
-  { label: 'Calendar', to: '/trips/calendar' },
+  { label: 'Calendar', to: '/trips/calendar', flag: 'trip-calendar' },
   { label: 'Villas', to: '/villas' },
 ];
+export const quickLinksFor = (role: Role, isOn: IsOn) => quickLinks.filter(visible(role, isOn));
 
 export const roleNames: Record<Role, string> = { ADMIN: 'Admin', OPERATIONS: 'Operations', CONCIERGE: 'Concierge' };

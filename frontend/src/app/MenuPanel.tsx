@@ -2,6 +2,7 @@ import { ChevronDown, LogOut, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import type { User } from '../api/types';
+import { useFlags } from '../features/admin/FlagsContext';
 import styles from './MenuPanel.module.css';
 import { roleNames, sectionsFor } from './navigation';
 
@@ -16,7 +17,8 @@ interface Props {
 export function MenuPanel({ open, onClose, user, onSignOut }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { pathname } = useLocation();
-  const sections = sectionsFor(user.role);
+  const { isOn } = useFlags();
+  const sections = sectionsFor(user.role, isOn);
   const current = sections.find((s) => s.items.some((item) => item.to === pathname))?.label ?? 'Today';
   const [expanded, setExpanded] = useState<string | null>(current);
 

@@ -69,4 +69,30 @@ AI tool: Claude Code (model Claude Opus 5.6), working directly in the repository
 
 **Other notes:** Unsplash refused an automated search request, so the photos were chosen from its normal pages. Each photo's licence and photographer was read from its own page.
 
+**Checked by the team:** the design sample was approved on 2026-12-30.
+
+## 2026-12-30: All pages with sample data
+
+**Asked:** After approving the design, complete every page with mock data and check all screen sizes.
+
+**Decided**
+
+| Decision | Why | Other options |
+|---|---|---|
+| The sample data store follows the business rules | Double bookings, closed dates, full vehicles and wrong amounts show their real messages now. The server will repeat every rule, because browser checks protect nothing. | Pages that always succeed |
+| The calendar shows four weeks from this Monday | A calendar month shows almost nothing ahead on the 30th | Calendar months (built first, then changed) |
+| The calendar becomes a list on phones | 28 columns do not fit at 360 px without sideways scrolling | A scrolling grid |
+| Money is stored as whole cents | Decimal numbers cause rounding errors | Decimal numbers |
+| Departure and arrival may share a day | Usual practice for rentals: out at 10:00, in at 16:00 | Blocking the whole day |
+| A saved trip keeps its price when a fee rule changes | Guests pay what they were quoted | Recalculating old trips |
+| Test payments have no card fields | Nothing sensitive can be typed in by mistake | A fake card form |
+| Mapbox loads only when a map is shown | The library is about 535 kB compressed | Loading it with every page |
+
+**Problems and fixes**
+
+- Moving from one page to another crashed the app in current Chrome. `window.scrollTo` now returns a promise there, and React tried to run it as a cleanup function. **The published design sample had this bug too.** The earlier checks missed it because they opened each page by its address. A new walkthrough that clicks through the app found it. It is fixed, has a test, and the walkthrough now runs in CI. An error screen was added so a crash can no longer leave a blank page.
+- The "page not found" screen had no main heading. The accessibility check found it.
+
+**Checked by AI:** 46 interface and rule tests, lint, type check and build. 31 page views at 360, 820, 1366 and 1920 px were checked for sideways scrolling, small buttons, cut-off text, console errors and accessibility (axe-core). The walkthrough covers booking, confirming, a declined and an approved payment, a transfer, cancelling, the audit log and hidden private details. Not tested: the map with a real token, a real phone, Safari and Firefox.
+
 **Checked by the team:** _waiting for review_
