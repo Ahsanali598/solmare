@@ -72,7 +72,10 @@ Without this, the "Create an account" page tells people to ask an admin.
 1. Best use a separate Gmail account made for the project, because people who sign up see its address.
 2. Turn on **2-Step Verification** at <https://myaccount.google.com/security>.
 3. At <https://myaccount.google.com/apppasswords>, make an app password named `Solmare`.
-4. In Vercel, add `MAIL_USER` (the Gmail address) and `MAIL_PASSWORD` (the app password, without spaces), for **Production** only. Then redeploy.
+4. In Vercel, add `MAIL_USER` (the Gmail address) and `MAIL_PASSWORD` (the 16-letter app password, not the normal Gmail password), for **Production** only. Then redeploy.
+5. If the page says "Our email isn’t working right now", Gmail refused the login. Look in Vercel under **Logs** for `The email account refused the login`. It says which value looks wrong. Changing the Google password also cancels app passwords, so make a new one.
+
+With `SAMPLE_DATA=daily`, new people start at once as Concierge. Otherwise an admin approves them in **Staff accounts**.
 
 ## If you forget the sample password
 

@@ -314,7 +314,11 @@ export const mockApi: Api = {
   sendSignUpCode: () => write(() => {}),
   confirmSignUp: (input) => write(() => {
     if (input.code !== '123456') throw new RuleError('This code is wrong or too old. Check it, or ask for a new one.', 'code');
-    db.staff.unshift({ id: newId(), name: input.name, email: input.email, role: 'CONCIERGE', active: false, lastSignIn: null, awaitingApproval: true });
+    const account = { id: newId(), name: input.name, email: input.email, role: 'CONCIERGE' as const, active: true, lastSignIn: new Date().toISOString(), awaitingApproval: false };
+    db.staff.push(account);
+    const signedIn: User = { id: account.id, name: account.name, email: account.email, role: account.role };
+    sessionStorage.setItem(USER_KEY, JSON.stringify(signedIn));
+    return signedIn;
   }),
   makePasswordLink: () => write(() => 'sample-token'),
   getFlags: () => read(() => db.flags).then((flags) => (flags.length ? flags : structuredClone(db.flags))),

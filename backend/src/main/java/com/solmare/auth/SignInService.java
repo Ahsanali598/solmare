@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,14 +28,16 @@ class SignInService {
     private final StaffRepository staff;
     private final PasswordEncoder passwords;
     private final AuditLog audit;
+    private final boolean approvalNeeded;
     /** Compared when the email is unknown, so both cases take the same time and reveal nothing. */
     private final String decoy;
 
-    SignInService(JdbcClient db, StaffRepository staff, PasswordEncoder passwords, AuditLog audit) {
+    SignInService(JdbcClient db, StaffRepository staff, PasswordEncoder passwords, AuditLog audit, @Value("${solmare.sample-data}") String sampleData) {
         this.db = db;
         this.staff = staff;
         this.passwords = passwords;
         this.audit = audit;
+        approvalNeeded = !sampleData.equals("daily");
         decoy = passwords.encode("no account has this password");
     }
 
@@ -56,7 +59,8 @@ class SignInService {
         db.sql("delete from sign_in_attempts where account_key = :account or at < now() - interval '1 day'").param("account", account).update();
         var person = found.get();
         // Told only to someone who knows the password.
-        if (person.awaitingApproval()) throw new RuleException("Your account is waiting for an admin to approve it. Try again later.");
+        if (person.awaitingApproval() && !approvalNeeded) staff.approve(person.id());
+        else if (person.awaitingApproval()) throw new RuleException("Your account is waiting for an admin to approve it. Try again later.");
         staff.recordSignIn(person.id());
         audit.recordFor(person.id(), "Signed in", "Staff account " + person.name(), "");
         return Optional.of(new StaffMember(person.id(), person.name(), person.email(), person.role()));

@@ -66,10 +66,20 @@ public class StaffRepository {
         return db.sql("select exists (select 1 from staff where lower(email) = lower(:email))").param("email", email).query(Boolean.class).single();
     }
 
-    /** Someone who proved their email. They cannot sign in until an admin turns the account on. */
-    public void addRequest(UUID id, String name, String email, String passwordHash) {
-        db.sql("insert into staff (id, name, email, role, password_hash, active, awaiting_approval) values (:id, :name, :email, 'CONCIERGE', :hash, false, true)")
-                .param("id", id).param("name", name).param("email", email).param("hash", passwordHash).update();
+    /**
+     * Someone who proved their email. If they are waiting, they cannot sign in until an admin turns the account on.
+     * sessions_valid_from is set early, because the clocks of the app and the database can differ and a new account has no old sessions.
+     */
+    public void addSignUp(UUID id, String name, String email, String passwordHash, boolean waiting) {
+        db.sql("""
+                insert into staff (id, name, email, role, password_hash, active, awaiting_approval, last_sign_in, sessions_valid_from)
+                values (:id, :name, :email, 'CONCIERGE', :hash, not :waiting, :waiting, case when :waiting then null else now() end, now() - interval '1 hour')""")
+                .param("id", id).param("name", name).param("email", email).param("hash", passwordHash).param("waiting", waiting).update();
+    }
+
+    /** Lets in someone who proved their email while approval was still needed. */
+    public void approve(UUID id) {
+        db.sql("update staff set active = true, awaiting_approval = false where id = :id").param("id", id).update();
     }
 
     void savePasswordLink(UUID staffId, String tokenHash) {

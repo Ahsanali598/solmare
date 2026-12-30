@@ -53,10 +53,7 @@ class SessionController {
         var staff = signIns.signIn(input.email(), input.password(), request.getRemoteAddr());
         if (staff.isEmpty())
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiError("That email and password don’t match. Check both and try again."));
-        // A fresh session every time, so an id planted before sign-in is worthless.
-        var old = request.getSession(false);
-        if (old != null) old.invalidate();
-        request.getSession(true).setAttribute(SessionFilter.STAFF_ID, staff.get().id().toString());
+        SessionFilter.start(request, staff.get());
         return ResponseEntity.ok(staff.get());
     }
 

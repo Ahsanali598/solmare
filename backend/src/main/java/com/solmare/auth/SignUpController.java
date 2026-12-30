@@ -1,12 +1,14 @@
 package com.solmare.auth;
 
 import com.solmare.common.web.ApiError;
+import com.solmare.staff.StaffMember;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -52,10 +54,12 @@ class SignUpController {
         signUps.sendCode(input.email(), request.getRemoteAddr());
     }
 
+    /** Signs the new person in, or answers 204 when an admin must approve them first. */
     @PostMapping("/confirm")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void confirm(@Valid @RequestBody Confirmation input) {
-        signUps.confirm(input.email(), input.code(), input.name(), input.password());
+    ResponseEntity<StaffMember> confirm(@Valid @RequestBody Confirmation input, HttpServletRequest request) {
+        var person = signUps.confirm(input.email(), input.code(), input.name(), input.password());
+        person.ifPresent(p -> SessionFilter.start(request, p));
+        return person.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @ExceptionHandler

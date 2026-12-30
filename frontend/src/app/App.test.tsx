@@ -56,20 +56,36 @@ describe('after signing in', () => {
 });
 
 describe('creating an account', () => {
-  it('checks the email with a code, then waits for an admin', async () => {
+  it('takes the details, checks the email with a code, then goes straight in', async () => {
     const user = open('/sign-in');
     await user.click(await screen.findByRole('link', { name: 'Create an account' }));
-    await user.type(await screen.findByLabelText('Email'), 'nora@people.example');
-    await user.click(screen.getByRole('button', { name: 'Email me a code' }));
-    await user.type(await screen.findByLabelText('Six-number code'), '999999');
-    await user.type(screen.getByLabelText('Full name'), 'Nora Newcomer');
-    await user.type(screen.getByLabelText(/^Password/), 'a long enough password');
+    await user.type(await screen.findByLabelText('Full name'), 'Nora Newcomer');
+    await user.type(screen.getByLabelText('Email'), 'nora@people.example');
+    await user.type(screen.getByLabelText('Password'), 'short');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Use at least 12 characters.')).toBeVisible();
+    await user.type(screen.getByLabelText('Password'), ' but longer now');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+
+    expect(await screen.findByText('nora@people.example')).toBeVisible();
+    expect(screen.getByRole('button', { name: /Send a new code in/ })).toBeDisabled();
+    await user.type(screen.getByLabelText('Code'), '999999');
+    await user.click(screen.getByRole('button', { name: 'Confirm and continue' }));
     expect(await screen.findByText(/This code is wrong/)).toBeVisible();
-    await user.clear(screen.getByLabelText('Six-number code'));
-    await user.type(screen.getByLabelText('Six-number code'), '123456');
+    await user.clear(screen.getByLabelText('Code'));
+    await user.type(screen.getByLabelText('Code'), '123 456');
+    await user.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+    expect(await screen.findByRole('navigation', { name: 'Quick links' })).toBeVisible();
+  });
+
+  it('keeps the details when someone goes back to correct them', async () => {
+    const user = open('/sign-up');
+    await user.type(await screen.findByLabelText('Full name'), 'Nora Newcomer');
+    await user.type(screen.getByLabelText('Email'), 'nora@wrong.example');
+    await user.type(screen.getByLabelText('Password'), 'a long enough password');
     await user.click(screen.getByRole('button', { name: 'Create account' }));
-    expect(await screen.findByRole('heading', { name: 'Almost there' })).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: 'Change my details' }));
+    expect(screen.getByLabelText('Full name')).toHaveValue('Nora Newcomer');
   });
 });
 

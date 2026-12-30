@@ -181,3 +181,21 @@ AI tool: Claude Code (model Claude Opus 5.6), working directly in the repository
 **Checked by the team:** the missing buttons and account creation were reported by a team member. The new pages are _waiting for review_.
 
 **Later the same day:** the team forgot the sample password. A new `SAMPLE_PASSWORD` worked only after the next daily reset, which the AI had overlooked. It now works after a redeploy. The password is still not shown on the page, because anyone could then sign in as admin.
+
+## 2026-12-30: Sign-up like other modern sites
+
+**Asked:** Creating an account did not work properly. It should follow the same steps as other modern sites.
+
+**Decided**
+
+| Decision | Why | Other options |
+|---|---|---|
+| Name, email and password, then the code, then straight into the app | What people know from other sites. This replaces the approval step for the demo. | Keep the approval step |
+| Direct entry only while `SAMPLE_DATA=daily`. Otherwise an admin approves. | A Concierge can read every guest's contact details. That is harmless only with invented guests. | Direct entry always |
+| New people start as Concierge | It is the role with the fewest rights. An admin can change it. | Letting people choose a role |
+
+**Problems and fixes:** the server log showed that Gmail refused the site's login, so no code was ever sent. The server now accepts app passwords pasted with spaces, and logs which value looks wrong without showing it. Failed emails no longer use up the limit of 3 codes.
+
+**Checked by AI:** 72 backend and 56 frontend tests, all pages at phone and laptop size, and the full sign-up in Chrome with a stand-in mail server. One browser tab crashed once after sign-up. Three repeats were clean, so the cause is not confirmed. **Not tested yet:** a real email through Gmail.
+
+**Checked by the team:** the fault was reported by a team member. The new steps are _waiting for review_.

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../../api';
 import { onSignedOut } from '../../api/restApi';
-import type { User } from '../../api/types';
+import type { SignUpInput, User } from '../../api/types';
 import { LoadError, Loading } from '../../components/ui';
 
 interface Auth {
@@ -11,6 +11,8 @@ interface Auth {
   /** True after someone signs out on purpose, so the next person starts on the dashboard. */
   left: boolean;
   signIn: (email: string, password: string) => Promise<void>;
+  /** False when an admin must approve the account before the person can enter. */
+  signUp: (input: SignUpInput) => Promise<boolean>;
   signOut: () => void;
 }
 
@@ -42,6 +44,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ended,
     left,
     async signIn(email, password) { setState({ user: await api.signIn(email, password) }); },
+    async signUp(input) {
+      const created = await api.confirmSignUp(input);
+      if (created) setState({ user: created });
+      return created !== null;
+    },
     signOut() {
       // Leave at once. If the server cannot be told, its session still ends by itself.
       setState({ user: null, left: true });

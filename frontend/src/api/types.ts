@@ -1,6 +1,7 @@
 export type Role = 'ADMIN' | 'OPERATIONS' | 'CONCIERGE';
 
 export interface User { id: string; name: string; email: string; role: Role }
+export interface SignUpInput { email: string; code: string; name: string; password: string }
 export interface StaffAccount extends User { active: boolean; lastSignIn: string | null; awaitingApproval: boolean }
 
 export interface VillaRef { id: string; name: string; place: string; photo: string }

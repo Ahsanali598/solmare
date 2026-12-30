@@ -1,6 +1,6 @@
 import { restApi } from './restApi';
 import type {
-  AuditEntry, Block, Contact, ContactInput, CrmEntry, Dashboard, FeeRule, FeeRuleInput, Flag, FlagKey, Page, Payment, Quote, Role,
+  AuditEntry, Block, Contact, ContactInput, CrmEntry, Dashboard, FeeRule, FeeRuleInput, Flag, FlagKey, Page, Payment, Quote, Role, SignUpInput,
   StaffAccount, Task, Transfer, TransferInput, Trip, TripFilter, TripInput, TripStatus, User, Vehicle, VehicleInput, Villa, VillaInput,
 } from './types';
 
@@ -14,8 +14,8 @@ export interface Api {
   /** False when the server has no email account to send codes from. */
   canSignUp(): Promise<boolean>;
   sendSignUpCode(email: string): Promise<void>;
-  /** An admin must still approve the account. */
-  confirmSignUp(input: { email: string; code: string; name: string; password: string }): Promise<void>;
+  /** Signs the new person in. Null when an admin must approve them first. */
+  confirmSignUp(input: SignUpInput): Promise<User | null>;
   getDashboard(): Promise<Dashboard>;
 
   getTasks(): Promise<Task[]>;

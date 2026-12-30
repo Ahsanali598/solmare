@@ -1,6 +1,7 @@
 package com.solmare.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -16,6 +17,8 @@ class SignUpTest extends ApiTest {
     private static final String EMAIL = "newcomer@people.example";
     private static final String PASSWORD = "a long enough password";
     @Autowired private SampleData sampleData;
+    @Autowired private SignUpService signUps;
+    @Autowired private SignInService signIns;
 
     @BeforeEach
     void emptyInbox() {
@@ -59,6 +62,39 @@ class SignUpTest extends ApiTest {
         send(ADMIN, "PUT", "/api/admin/staff/" + id, "{\"name\":\"Nora Newcomer\",\"email\":\"%s\",\"role\":\"OPERATIONS\",\"active\":true}".formatted(EMAIL))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.awaitingApproval").value(false));
         signIn().andExpect(status().isOk()).andExpect(jsonPath("$.role").value("OPERATIONS"));
+    }
+
+    /** The live site has only invented data, so nobody has to approve new people. */
+    @Test
+    void withSampleDataTheCodeLeadsStraightIn() throws Exception {
+        ReflectionTestUtils.setField(signUps, "approvalNeeded", false);
+        ReflectionTestUtils.setField(signIns, "approvalNeeded", false);
+        try {
+            askForCode(EMAIL);
+            var answer = confirm(EMAIL, lastCode()).andExpect(status().isOk()).andExpect(jsonPath("$.role").value("CONCIERGE")).andReturn();
+            var cookies = answer.getResponse().getCookies();
+            mvc.perform(get("/api/session").cookie(cookies)).andExpect(status().isOk()).andExpect(jsonPath("$.email").value(EMAIL));
+            mvc.perform(get("/api/admin/staff").cookie(cookies)).andExpect(status().isForbidden());
+
+            // Someone who signed up while approval was still needed gets in too.
+            db.sql("update staff set active = false, awaiting_approval = true where email = '" + EMAIL + "'").update();
+            signIn().andExpect(status().isOk());
+            read(ADMIN, "/api/admin/staff").andExpect(jsonPath("$[?(@.email == '" + EMAIL + "')].active").value(true));
+        } finally {
+            ReflectionTestUtils.setField(signUps, "approvalNeeded", true);
+            ReflectionTestUtils.setField(signIns, "approvalNeeded", true);
+        }
+    }
+
+    @Test
+    void anEmailThatFailsDoesNotUseUpTheLimit() throws Exception {
+        emailRefused = true;
+        try {
+            for (int i = 0; i < 4; i++) askForCode(EMAIL).andExpect(status().isUnprocessableContent()).andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("isn’t working")));
+        } finally {
+            emailRefused = false;
+        }
+        askForCode(EMAIL).andExpect(status().isNoContent());
     }
 
     @Test

@@ -19,6 +19,7 @@
 .password input { padding-right: 3.5rem; }
 .password button { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--muted); }
 .error { color: var(--danger); font-size: 0.92rem; }
+.hint { color: var(--muted); font-size: 0.92rem; }
 .formError { color: var(--danger); background: #f7e4dc; padding: 0.8rem 1rem; border-radius: var(--radius); }
 
 .submit { height: 54px; background: var(--teal); color: var(--paper); border-radius: var(--radius); font-weight: 600; transition: background 0.25s, transform 0.25s var(--ease), box-shadow 0.25s; }
@@ -28,6 +29,9 @@
 .step { display: grid; gap: 1.35rem; }
 .switch { color: var(--muted); }
 .switch :is(a, button) { display: inline-block; padding: 0.6rem 0; min-height: 44px; color: var(--teal); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.switch button:disabled { color: var(--muted); font-weight: 450; text-decoration: none; cursor: default; }
+.choices { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.code input { font-size: 1.5rem; letter-spacing: 0.4em; font-variant-numeric: tabular-nums; }
 
 .samples { border: 0; border-top: 1px solid var(--line); padding: 1.1rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .samples legend { float: left; width: 100%; padding: 0; color: var(--muted); font-size: 0.92rem; margin-bottom: 0.6rem; }

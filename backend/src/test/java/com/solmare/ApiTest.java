@@ -46,6 +46,7 @@ public abstract class ApiTest {
     @Autowired protected JdbcClient db;
     @Autowired protected Clock clock;
 
+    protected static boolean emailRefused;
     /** Emails that would have been sent: address, subject and text. */
     protected static final List<String[]> EMAILS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -76,6 +77,7 @@ public abstract class ApiTest {
 
                 @Override
                 public void send(String to, String subject, String text) {
+                    if (emailRefused) throw new org.springframework.mail.MailAuthenticationException("refused");
                     EMAILS.add(new String[] {to, subject, text});
                 }
             };

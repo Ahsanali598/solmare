@@ -1,4 +1,3 @@
-import { Eye, EyeOff } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { sampleMode } from '../../api';
@@ -6,6 +5,7 @@ import type { Role } from '../../api/types';
 import { roleNames } from '../../app/navigation';
 import { useAuth } from './AuthContext';
 import { AuthFrame } from './AuthFrame';
+import { PasswordField } from './PasswordField';
 import styles from './SignInPage.module.css';
 
 // Only the addresses. The password is never in the page, because the site is public.
@@ -23,7 +23,6 @@ export function SignInPage() {
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [visible, setVisible] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
   const emailInput = useRef<HTMLInputElement>(null);
@@ -65,18 +64,7 @@ export function SignInPage() {
             {errors.email && <p id="email-error" className={styles.error}>{errors.email}</p>}
           </div>
 
-          <div className={styles.field}>
-            <label htmlFor="password">Password</label>
-            <div className={styles.password}>
-              <input id="password" ref={passwordInput} type={visible ? 'text' : 'password'} autoComplete="current-password"
-                value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errors.password}
-                aria-describedby={errors.password ? 'password-error' : undefined} />
-              <button type="button" onClick={() => setVisible(!visible)} aria-label={visible ? 'Hide password' : 'Show password'}>
-                {visible ? <EyeOff size={20} strokeWidth={1.5} /> : <Eye size={20} strokeWidth={1.5} />}
-              </button>
-            </div>
-            {errors.password && <p id="password-error" className={styles.error}>{errors.password}</p>}
-          </div>
+          <PasswordField ref={passwordInput} autoComplete="current-password" value={password} onChange={setPassword} error={errors.password} />
 
           <button type="submit" className={styles.submit} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
 
