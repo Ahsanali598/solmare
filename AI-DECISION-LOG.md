@@ -160,3 +160,22 @@ AI tool: Claude Code (model Claude Opus 5.6), working directly in the repository
 **Checked by AI, from outside, without signing in:** the health check, the security headers, HTTPS, 15 private addresses (all refused), five wrong passwords and then the lockout, a request without the CSRF header (refused), no access for other sites, and no database details in the page's code. **Not tested yet:** the pages after signing in on the live site, the map with a real token, a real phone, Safari and Firefox.
 
 **Checked by the team:** _waiting for review_
+
+## 2026-12-30: Creating accounts
+
+**Asked:** The sign-in page did not say how to get an account, and the three sample role buttons had disappeared. Add account creation with a code sent by email, and bring the buttons back.
+
+**Decided**
+
+| Decision | Why | Other options |
+|---|---|---|
+| An admin must approve each new account | The app holds guests' private details, so proving an email is not enough. The brief did not ask for sign-up. | Access straight after the code |
+| The name and password are sent together with the code | Otherwise someone else could choose the password for an email they do not own | Asking for everything first |
+| The role buttons fill in only the address | The site is public. The AI had removed the buttons because they also filled in a password. | Showing the password |
+| Codes are sent through a Gmail app password | Free, and no new service | An email service, which needs its own domain |
+
+**Problems and fixes:** the daily reset of sample data would have deleted new people's accounts. It now keeps every account that is not a sample.
+
+**Checked by AI:** 67 backend and 55 frontend tests. All pages at phone and laptop size. **Not tested yet:** a real email.
+
+**Checked by the team:** the missing buttons and account creation were reported by a team member. The new pages are _waiting for review_.

@@ -306,9 +306,15 @@ export const mockApi: Api = {
     if (id && id === currentUser()?.id && (!input.active || input.role !== 'ADMIN')) throw new RuleError('You can’t remove your own admin access.', 'role');
     let account = id ? need(db.staff.find((s) => s.id === id)) : undefined;
     if (account) Object.assign(account, input);
-    else { account = { ...input, id: newId(), lastSignIn: null }; db.staff.push(account); }
+    else { account = { ...input, id: newId(), lastSignIn: null, awaitingApproval: false }; db.staff.push(account); }
     record(id ? 'Updated' : 'Created', `Staff account ${account.name}`, account.role.toLowerCase());
     return account;
+  }),
+  canSignUp: async () => true,
+  sendSignUpCode: () => write(() => {}),
+  confirmSignUp: (input) => write(() => {
+    if (input.code !== '123456') throw new RuleError('This code is wrong or too old. Check it, or ask for a new one.', 'code');
+    db.staff.unshift({ id: newId(), name: input.name, email: input.email, role: 'CONCIERGE', active: false, lastSignIn: null, awaitingApproval: true });
   }),
   makePasswordLink: () => write(() => 'sample-token'),
   getFlags: () => read(() => db.flags).then((flags) => (flags.length ? flags : structuredClone(db.flags))),

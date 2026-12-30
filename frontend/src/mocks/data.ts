@@ -8,11 +8,11 @@ const day = (offset: number) => addDays(today(), offset);
 const at = (offset: number, time: string) => `${day(offset)}T${time}:00`;
 
 export const staff: StaffAccount[] = [
-  { id: 'u1', name: 'Marta Velloni', email: 'admin@solmare.example', role: 'ADMIN', active: true, lastSignIn: at(0, '08:02') },
-  { id: 'u2', name: 'Teo Castellane', email: 'operations@solmare.example', role: 'OPERATIONS', active: true, lastSignIn: at(0, '07:41') },
-  { id: 'u3', name: 'Ines Corvara', email: 'concierge@solmare.example', role: 'CONCIERGE', active: true, lastSignIn: at(-1, '16:20') },
-  { id: 'u4', name: 'Pavel Orsanne', email: 'pavel@solmare.example', role: 'CONCIERGE', active: true, lastSignIn: at(-1, '09:12') },
-  { id: 'u5', name: 'Lidia Montferro', email: 'lidia@solmare.example', role: 'OPERATIONS', active: false, lastSignIn: null },
+  { id: 'u1', name: 'Marta Velloni', email: 'admin@solmare.example', role: 'ADMIN', active: true, lastSignIn: at(0, '08:02'), awaitingApproval: false },
+  { id: 'u2', name: 'Teo Castellane', email: 'operations@solmare.example', role: 'OPERATIONS', active: true, lastSignIn: at(0, '07:41'), awaitingApproval: false },
+  { id: 'u3', name: 'Ines Corvara', email: 'concierge@solmare.example', role: 'CONCIERGE', active: true, lastSignIn: at(-1, '16:20'), awaitingApproval: false },
+  { id: 'u4', name: 'Pavel Orsanne', email: 'pavel@solmare.example', role: 'CONCIERGE', active: true, lastSignIn: at(-1, '09:12'), awaitingApproval: false },
+  { id: 'u5', name: 'Lidia Montferro', email: 'lidia@solmare.example', role: 'OPERATIONS', active: false, lastSignIn: null, awaitingApproval: false },
 ];
 /** The accounts offered on the sign-in page. */
 export const sampleUsers = staff.slice(0, 3);

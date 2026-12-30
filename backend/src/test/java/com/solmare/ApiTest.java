@@ -5,10 +5,12 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
 import com.solmare.crm.CrmClient;
+import com.solmare.notifications.EmailSender;
 import com.solmare.staff.StaffMember;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import org.flywaydb.core.Flyway;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,6 +46,9 @@ public abstract class ApiTest {
     @Autowired protected JdbcClient db;
     @Autowired protected Clock clock;
 
+    /** Emails that would have been sent: address, subject and text. */
+    protected static final List<String[]> EMAILS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     @TestConfiguration
     static class Setup {
         /** Starts from an empty schema, but only ever in a database made for tests. */
@@ -57,6 +62,22 @@ public abstract class ApiTest {
                 }
                 flyway.clean();
                 flyway.migrate();
+            };
+        }
+
+        @Bean
+        @Primary
+        EmailSender emailsKeptInMemory() {
+            return new EmailSender() {
+                @Override
+                public boolean isReady() {
+                    return true;
+                }
+
+                @Override
+                public void send(String to, String subject, String text) {
+                    EMAILS.add(new String[] {to, subject, text});
+                }
             };
         }
 

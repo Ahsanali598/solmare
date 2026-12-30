@@ -48,6 +48,9 @@ export const restApi: Api = {
   signIn: (email, password) => call('POST', '/session', { email, password }),
   signOut: () => call('DELETE', '/session'),
   setPassword: (token, password) => call('POST', '/password', { token, password }),
+  canSignUp: async () => (await get<{ available: boolean }>('/sign-up')).available,
+  sendSignUpCode: (email) => call('POST', '/sign-up', { email }),
+  confirmSignUp: (input) => call('POST', '/sign-up/confirm', input),
   getDashboard: () => get('/dashboard'),
 
   getTasks: () => get('/tasks'),

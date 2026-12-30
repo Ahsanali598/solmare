@@ -33,6 +33,7 @@ Interfaces exist only where a real replacement is likely:
 | `CrmClient` | `MockCrmClient` | A real CRM |
 | `FeeCalculator` | `StandardFeeCalculator` | Rules for another country |
 | `Notifier` | `LogNotifier` | Email |
+| `EmailSender` | `SmtpEmailSender`, for sign-up codes | An email service |
 
 We use Spring's `JdbcClient` with plain SQL instead of JPA. The rules rely on PostgreSQL features (exclusion constraints, row locks) that JPA hides, and the app starts faster.
 
@@ -115,7 +116,7 @@ erDiagram
   }
 ```
 
-Not drawn, because they link to nothing: `fee_rules`, `feature_flags`, `tasks`, `sign_in_attempts`, `sample_data_loads` and the two Spring Session tables.
+Not drawn, because they link to nothing: `fee_rules`, `feature_flags`, `tasks`, `sign_in_attempts`, `sign_up_codes`, `sample_data_loads` and the two Spring Session tables.
 
 The design is normalised: each fact is stored once. The one deliberate copy is `trip_fee_lines`. It keeps the price a guest was quoted, even when a fee rule changes later.
 

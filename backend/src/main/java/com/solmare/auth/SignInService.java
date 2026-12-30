@@ -55,6 +55,8 @@ class SignInService {
         }
         db.sql("delete from sign_in_attempts where account_key = :account or at < now() - interval '1 day'").param("account", account).update();
         var person = found.get();
+        // Told only to someone who knows the password.
+        if (person.awaitingApproval()) throw new RuleException("Your account is waiting for an admin to approve it. Try again later.");
         staff.recordSignIn(person.id());
         audit.recordFor(person.id(), "Signed in", "Staff account " + person.name(), "");
         return Optional.of(new StaffMember(person.id(), person.name(), person.email(), person.role()));
@@ -62,11 +64,15 @@ class SignInService {
 
     @Transactional
     void setPassword(String token, String password) {
-        if (password.length() < 12) throw new RuleException("password", "Use at least 12 characters.");
-        if (!fits(password)) throw new RuleException("password", "Use a shorter password, up to 72 characters.");
+        requireGoodPassword(password);
         var id = staff.usePasswordLink(Hashes.sha256(token)).orElseThrow(() -> new RuleException("This link has expired or was already used. Ask an admin for a new one."));
         staff.setPassword(id, passwords.encode(password));
         audit.recordFor(id, "Set a new password", "Own account", "");
+    }
+
+    static void requireGoodPassword(String password) {
+        if (password.length() < 12) throw new RuleException("password", "Use at least 12 characters.");
+        if (!fits(password)) throw new RuleException("password", "Use a shorter password, up to 72 characters.");
     }
 
     /** BCrypt reads only the first 72 bytes. */

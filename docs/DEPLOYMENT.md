@@ -65,6 +65,15 @@ After that, every push to `main` updates the site.
 - Supabase pauses a free project after about a week without use. Open the site during the week before the viva, or choose **Restore project** in Supabase.
 - With `SAMPLE_DATA=daily`, everything typed in is wiped on the first start of each day.
 
+## Sign-up emails (optional)
+
+Without this, the "Create an account" page tells people to ask an admin.
+
+1. Best use a separate Gmail account made for the project, because people who sign up see its address.
+2. Turn on **2-Step Verification** at <https://myaccount.google.com/security>.
+3. At <https://myaccount.google.com/apppasswords>, make an app password named `Solmare`.
+4. In Vercel, add `MAIL_USER` (the Gmail address) and `MAIL_PASSWORD` (the app password, without spaces), for **Production** only. Then redeploy.
+
 ## If the server does not start
 
 `/api/health` then shows `FUNCTION_INVOCATION_FAILED`. Open **Logs** in the Vercel project and look for the last `ERROR`:

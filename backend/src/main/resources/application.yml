@@ -20,6 +20,18 @@ spring:
     timeout: 8h
     jdbc:
       initialize-schema: never
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:465}
+    # Empty turns sign-up off.
+    username: ${MAIL_USER:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.ssl.enable: true
+      mail.smtp.connectiontimeout: 8000
+      mail.smtp.timeout: 8000
+      mail.smtp.writetimeout: 8000
   web:
     error:
       include-message: never
@@ -37,6 +49,10 @@ server:
         same-site: lax
         path: /
 management:
+  health:
+    # The app works without email, so email must not decide whether it is healthy.
+    mail:
+      enabled: false
   endpoints:
     web:
       # Under /api, because the host sends only those addresses to this service.

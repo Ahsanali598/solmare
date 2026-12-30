@@ -55,6 +55,24 @@ describe('after signing in', () => {
   });
 });
 
+describe('creating an account', () => {
+  it('checks the email with a code, then waits for an admin', async () => {
+    const user = open('/sign-in');
+    await user.click(await screen.findByRole('link', { name: 'Create an account' }));
+    await user.type(await screen.findByLabelText('Email'), 'nora@people.example');
+    await user.click(screen.getByRole('button', { name: 'Email me a code' }));
+    await user.type(await screen.findByLabelText('Six-number code'), '999999');
+    await user.type(screen.getByLabelText('Full name'), 'Nora Newcomer');
+    await user.type(screen.getByLabelText(/^Password/), 'a long enough password');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText(/This code is wrong/)).toBeVisible();
+    await user.clear(screen.getByLabelText('Six-number code'));
+    await user.type(screen.getByLabelText('Six-number code'), '123456');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('heading', { name: 'Almost there' })).toBeVisible();
+  });
+});
+
 describe('choosing a password', () => {
   it('asks for a long password twice, then sends people to sign in', async () => {
     window.location.hash = '#sample-token';

@@ -19,7 +19,7 @@ let pages = {
   'trip-new': '/trips/new?villa=calcara', 'trip-edit': '/trips/t2063/edit', villas: '/villas', villa: '/villas/corte', 'villa-new': '/villas/new',
   availability: '/villas/availability', map: '/villas/map', guests: '/contacts/guests', owners: '/contacts/owners', contact: '/contacts/c13',
   'contact-edit': '/contacts/c4/edit', transfers: '/transfers', vehicles: '/vehicles', payments: '/payments', fees: '/fees', staff: '/admin/users',
-  flags: '/admin/flags', crm: '/admin/crm', audit: '/admin/audit', profile: '/profile', credits: '/credits', missing: '/nowhere', 'set-password': '/set-password#sample-token',
+  flags: '/admin/flags', crm: '/admin/crm', audit: '/admin/audit', profile: '/profile', credits: '/credits', missing: '/nowhere', 'set-password': '/set-password#sample-token', 'sign-up': '/sign-up', 'sign-in': '/sign-in',
   'trips-empty': '/trips?state=empty', 'trips-error': '/trips?state=error', 'trips-loading': '/trips?state=loading',
 };
 const admin = { id: 'u1', name: 'Marta Velloni', email: 'admin@solmare.example', role: 'ADMIN' };

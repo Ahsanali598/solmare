@@ -28,6 +28,7 @@ class SecurityConfig {
                         .requestMatchers("/api/health/**").permitAll()
                         .requestMatchers("/api/session").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/password").permitAll()
+                        .requestMatchers("/api/sign-up", "/api/sign-up/confirm").permitAll()
                         // The services check roles too. This is a second lock on the admin area.
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())

@@ -34,6 +34,7 @@ More to read: [architecture and ER diagram](ARCHITECTURE.md), [security](SECURIT
 - **People:** guests and owners with booking history and preferences
 - **Transport:** vehicles, and transfers linked to trips
 - **Money:** taxes and fees worked out automatically, and simulated payments and refunds
+- **Accounts:** sign up with a code sent by email, then an admin approves
 - **Administration:** staff accounts, feature flags, a simulated CRM sync and an audit log
 
 | Role | Can do |

@@ -110,7 +110,7 @@ class AccessTest extends ApiTest {
     @Test
     void noEndpointIsMissingFromTheList() {
         var known = rules().stream().map(r -> r.method + " " + r.pattern).collect(Collectors.toSet());
-        known.addAll(List.of("GET /api/session", "POST /api/session", "DELETE /api/session", "POST /api/password"));
+        known.addAll(List.of("GET /api/session", "POST /api/session", "DELETE /api/session", "POST /api/password", "GET /api/sign-up", "POST /api/sign-up", "POST /api/sign-up/confirm"));
         var actual = mappings.getHandlerMethods().keySet().stream()
                 .flatMap(m -> m.getPathPatternsCondition().getPatternValues().stream().filter(p -> p.startsWith("/api"))
                         .flatMap(p -> m.getMethodsCondition().getMethods().stream().map(method -> method + " " + p)))

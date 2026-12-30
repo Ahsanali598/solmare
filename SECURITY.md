@@ -8,6 +8,8 @@ This is a student project with invented data. Do not put real people's data in i
 |---|---|---|
 | Stolen passwords | BCrypt hashes. An admin never sees or sets a password: people choose their own through a one-time link (48 hours). | `SignInTest` |
 | Password guessing | 5 failures per account and 30 per address in 15 minutes, then refused. An unknown email gets the same answer as a wrong password, after the same work. | `SignInTest` |
+| Strangers making accounts | A new person proves their email with a six-number code (15 minutes, 5 tries, stored as a BCrypt hash). They see nothing until an admin approves them. An email that already has an account gets the same answer on screen. | `SignUpTest` |
+| Misuse of our email account | At most 3 codes per email and 10 per address in 15 minutes, and 100 a day in total | `SignUpTest`, except the daily total |
 | Stolen sessions | Cookie is HttpOnly, Secure and SameSite=Lax. Sessions end after 8 hours idle or 12 hours in total, and when the password changes. | `SignInTest` |
 | Acting outside a role | Denied by default. Services check the role and the individual record. The staff record is read on each request, so a changed role works at once. | `AccessTest` tries every endpoint with every role, and fails if a new one is not listed |
 | Another site sending requests (CSRF) | A token must be copied from a cookie into a header | `SignInTest` |
@@ -33,7 +35,8 @@ Secrets are only in environment variables. The repository contains one readable 
 - **Whoever holds the database password can do everything**, including switching off the audit trigger and reading session ids.
 - **Two people editing the same record:** the later save wins. Bookings are the exception, because overlaps are always refused.
 - **Browser error reports keep the error message.** Our own messages contain no personal data, but a library's message could.
-- **Public sample accounts,** if you publish them, let anyone change the sample data. `SAMPLE_DATA=daily` resets it.
+- **Sample accounts:** the sign-in page shows their addresses, but not the password. Anyone who has the password can change the sample data. `SAMPLE_DATA=daily` resets it and keeps the accounts of real people.
+- **Real emails:** people who sign up give a real name and email address. Remove them when the project ends.
 - **No outside security test** has been done.
 
 ## Reporting a problem

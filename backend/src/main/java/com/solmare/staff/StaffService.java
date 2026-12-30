@@ -38,7 +38,7 @@ class StaffService {
     StaffAccount save(UUID id, StaffController.Input input) {
         policy.requireAdmin();
         var before = id == null ? null : staff.find(id).orElseThrow(NotFoundException::new);
-        var changed = new StaffAccount(id == null ? UUID.randomUUID() : id, input.name().strip(), input.email().strip(), input.role(), input.active(), null);
+        var changed = new StaffAccount(id == null ? UUID.randomUUID() : id, input.name().strip(), input.email().strip(), input.role(), input.active(), null, false);
         if (staff.emailTaken(changed.email(), changed.id())) throw new RuleException("email", "Another account already uses this email.");
         policy.requireKeepsOwnAccess(changed);
         staff.save(changed);

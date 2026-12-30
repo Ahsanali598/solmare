@@ -9,9 +9,9 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public class StaffRepository {
-    public record Credentials(UUID id, String name, String email, Role role, String passwordHash) {}
+    public record Credentials(UUID id, String name, String email, Role role, String passwordHash, boolean awaitingApproval) {}
 
-    private static final String ACCOUNT = "select id, name, email, role, active, last_sign_in from staff ";
+    private static final String ACCOUNT = "select id, name, email, role, active, last_sign_in, awaiting_approval from staff ";
     private final JdbcClient db;
 
     StaffRepository(JdbcClient db) {
@@ -25,7 +25,7 @@ public class StaffRepository {
     }
 
     public Optional<Credentials> findCredentials(String email) {
-        return db.sql("select id, name, email, role, password_hash from staff where lower(email) = lower(:email) and active and password_hash is not null")
+        return db.sql("select id, name, email, role, password_hash, awaiting_approval from staff where lower(email) = lower(:email) and (active or awaiting_approval) and password_hash is not null")
                 .param("email", email).query(Credentials.class).optional();
     }
 
@@ -38,7 +38,7 @@ public class StaffRepository {
     }
 
     List<StaffAccount> findAll() {
-        return db.sql(ACCOUNT + "order by active desc, name").query(StaffAccount.class).list();
+        return db.sql(ACCOUNT + "order by awaiting_approval desc, active desc, name").query(StaffAccount.class).list();
     }
 
     public Optional<StaffAccount> find(UUID id) {
@@ -57,8 +57,19 @@ public class StaffRepository {
     void save(StaffAccount s) {
         db.sql("""
                 insert into staff (id, name, email, role, active) values (:id, :name, :email, :role, :active)
-                on conflict (id) do update set name = excluded.name, email = excluded.email, role = excluded.role, active = excluded.active""")
+                on conflict (id) do update set name = excluded.name, email = excluded.email, role = excluded.role, active = excluded.active,
+                    awaiting_approval = staff.awaiting_approval and not excluded.active""")
                 .param("id", s.id()).param("name", s.name()).param("email", s.email()).param("role", s.role().name()).param("active", s.active()).update();
+    }
+
+    public boolean emailExists(String email) {
+        return db.sql("select exists (select 1 from staff where lower(email) = lower(:email))").param("email", email).query(Boolean.class).single();
+    }
+
+    /** Someone who proved their email. They cannot sign in until an admin turns the account on. */
+    public void addRequest(UUID id, String name, String email, String passwordHash) {
+        db.sql("insert into staff (id, name, email, role, password_hash, active, awaiting_approval) values (:id, :name, :email, 'CONCIERGE', :hash, false, true)")
+                .param("id", id).param("name", name).param("email", email).param("hash", passwordHash).update();
     }
 
     void savePasswordLink(UUID staffId, String tokenHash) {

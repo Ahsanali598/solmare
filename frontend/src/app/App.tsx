@@ -8,6 +8,7 @@ import { AuthProvider, useAuth, useUser } from '../features/auth/AuthContext';
 import { can, type Action } from '../features/auth/permissions';
 import { SetPasswordPage } from '../features/auth/SetPasswordPage';
 import { SignInPage } from '../features/auth/SignInPage';
+import { SignUpPage } from '../features/auth/SignUpPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { AppShell } from './AppShell';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -60,6 +61,7 @@ export function App() {
     <ErrorBoundary><AuthProvider>
       <Routes>
         <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/sign-up" element={<SignUpPage />} />
         <Route path="/set-password" element={<SetPasswordPage />} />
         <Route element={<SignedInArea />}>
           <Route index element={<DashboardPage />} />

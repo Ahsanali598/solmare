@@ -82,11 +82,14 @@ public class SampleData implements ApplicationRunner {
         if (!empty && (loadedOn.isEmpty() || mode.equals("once") || !loadedOn.get().isBefore(today))) return;
         if (!empty) wipe();
         load();
+        if (!empty) db.sql("insert into staff select * from kept_staff").update();
         db.sql("insert into sample_data_loads values (:today)").param("today", today).update();
         log.info("Sample data loaded");
     }
 
     private void wipe() {
+        // Real people who joined keep their accounts. Everything invented starts again.
+        db.sql("create temporary table kept_staff on commit drop as select * from staff where email not like '%@solmare.example'").update();
         db.sql("truncate staff, contacts, villas, vehicles, amenities, fee_rules, tasks, sign_in_attempts, spring_session, sample_data_loads cascade").update();
         db.sql("update feature_flags set is_on = true").update();
         db.sql("alter sequence trip_numbers restart").update();

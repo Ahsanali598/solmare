@@ -1,13 +1,15 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useRef, useState, type FormEvent } from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { Link, Navigate, useLocation } from 'react-router';
 import { sampleMode } from '../../api';
+import type { Role } from '../../api/types';
 import { roleNames } from '../../app/navigation';
-import { Photo } from '../../components/Photo';
 import { useAuth } from './AuthContext';
+import { AuthFrame } from './AuthFrame';
 import styles from './SignInPage.module.css';
 
-const sampleUsers = import.meta.env.MODE === 'sample' || import.meta.env.MODE === 'test' ? (await import('../../mocks/data')).sampleUsers : [];
+// Only the addresses. The password is never in the page, because the site is public.
+const sampleAccounts: [Role, string][] = [['ADMIN', 'admin@solmare.example'], ['OPERATIONS', 'operations@solmare.example'], ['CONCIERGE', 'concierge@solmare.example']];
 
 interface Errors { email?: string; password?: string; form?: string }
 
@@ -45,13 +47,7 @@ export function SignInPage() {
   }
 
   return (
-    <div className={styles.page}>
-      <div className={styles.photo}>
-        <Photo name="terracotta-patio" sizes="(min-width: 900px) 60vw, 100vw" priority
-          alt="A villa terrace with terracotta tiles, a potted agave and a pool" />
-        <span className={styles.wordmark}>Solmare</span>
-      </div>
-      <main className={styles.panel}>
+    <AuthFrame>
         <form className={styles.form} onSubmit={submit} noValidate>
           <div>
             <h1>Welcome back</h1>
@@ -84,17 +80,22 @@ export function SignInPage() {
 
           <button type="submit" className={styles.submit} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
 
-          {sampleMode && <fieldset className={styles.samples}>
-            <legend>Design sample: fill in a role</legend>
-            {sampleUsers.map((sample) => (
-              <button key={sample.role} type="button"
-                onClick={() => { setEmail(sample.email); setPassword('sample-only'); setErrors({}); }}>
-                {roleNames[sample.role]}
+          <p className={styles.switch}>New to Solmare? <Link to="/sign-up">Create an account</Link></p>
+
+          <fieldset className={styles.samples}>
+            <legend>{sampleMode ? 'Sample accounts: choose a role' : 'Sample accounts: choose a role, then type the password'}</legend>
+            {sampleAccounts.map(([role, address]) => (
+              <button key={role} type="button" onClick={() => {
+                setEmail(address);
+                setPassword(sampleMode ? 'sample-only' : '');
+                setErrors({});
+                if (!sampleMode) passwordInput.current?.focus();
+              }}>
+                {roleNames[role]}
               </button>
             ))}
-          </fieldset>}
+          </fieldset>
         </form>
-      </main>
-    </div>
+    </AuthFrame>
   );
 }

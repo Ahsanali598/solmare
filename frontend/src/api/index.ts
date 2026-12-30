@@ -11,6 +11,11 @@ export interface Api {
   signIn(email: string, password: string): Promise<User>;
   signOut(): Promise<void>;
   setPassword(token: string, password: string): Promise<void>;
+  /** False when the server has no email account to send codes from. */
+  canSignUp(): Promise<boolean>;
+  sendSignUpCode(email: string): Promise<void>;
+  /** An admin must still approve the account. */
+  confirmSignUp(input: { email: string; code: string; name: string; password: string }): Promise<void>;
   getDashboard(): Promise<Dashboard>;
 
   getTasks(): Promise<Task[]>;
