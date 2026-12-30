@@ -157,11 +157,13 @@ class SignInTest extends ApiTest {
     @Test
     void changesNeedTheCsrfHeader() throws Exception {
         String session = session(signIn("admin@solmare.example", PASSWORD));
-        var without = request("POST", "/api/admin/crm", null, session).build();
+        // Already on, so other tests notice nothing.
+        String on = "{\"on\":true}";
+        var without = request("PUT", "/api/admin/flags/payments", on, session).build();
         assertThat(http.send(without, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
-        var wrong = request("POST", "/api/admin/crm", null, session).header("X-XSRF-TOKEN", "guess").build();
+        var wrong = request("PUT", "/api/admin/flags/payments", on, session).header("X-XSRF-TOKEN", "guess").build();
         assertThat(http.send(wrong, HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
-        assertThat(call("POST", "/api/admin/crm", null, session).statusCode()).isEqualTo(200);
+        assertThat(call("PUT", "/api/admin/flags/payments", on, session).statusCode()).isEqualTo(200);
     }
 
     @Test

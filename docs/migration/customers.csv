@@ -1,0 +1,4 @@
+CustomerId,FullName,Email,Phone,Country,IsOwner
+1,Oda Ferrante,oda@old.example,+39 055 0100,Italy,1
+2,Milo Strand,milo@old.example,+47 21 00 00,Norway,0
+3,Copy Of Milo,MILO@old.example,,Norway,0
