@@ -1,0 +1,72 @@
+# AI decision log
+
+An honest record of how AI was used in this project. Newest entries are at the bottom. "Checked by the team" stays empty until a team member has really done the check.
+
+AI tool: Claude Code (model Claude Opus 5.6), working directly in the repository.
+
+---
+
+## 2026-12-30: Planning
+
+**Asked:** Read the project brief, inspect the folder, and propose the structure, database, pages and timeline.
+
+**Decided**
+
+| Decision | Why | Other options |
+|---|---|---|
+| Vercel for the frontend and the Spring Boot container | Vercel's documentation (updated 5 December 2026) lists the container runtime as beta on all plans | Render free tier: 512 MB of memory and about a minute to wake up. Kept as the fallback. |
+| The browser reaches the API through the frontend's address | Keeps the session cookie first-party | Separate API address, which needs cross-site cookies |
+| PostgreSQL exclusion constraints against double booking | Works even when two people save at the same moment | Checking only in Java, which has a race condition |
+| React with a REST API instead of Inertia.js | Preference stated in the brief. The professor's approval is not confirmed yet. | A Java Inertia adapter |
+
+**Checked by AI:** installed tools, repository state, and official limits for Vercel, Render, Supabase, Mapbox and Sentry.
+
+**Checked by the team:** the brief was written by the team. The team approved the downloads. The other planning questions are still open.
+
+## 2026-12-30: Project setup
+
+**Asked:** Create the skeleton and make the first push.
+
+**Decided**
+
+| Decision | Why | Other options |
+|---|---|---|
+| Java 25 (Temurin) in its own folder | Current LTS. The installed Java 24 is not LTS and was left alone. | Java 21, the older LTS |
+| TypeScript 6 and ESLint 9 | The lint plugins do not support TypeScript 7 or ESLint 10 yet | Newest versions without linting |
+| Every backend address is private unless listed | A forgotten rule fails safely | Listing the private addresses |
+| CSS modules with design tokens | Full control of the look, no template feel | Tailwind, a component library |
+
+**Problems and fixes**
+
+- The PC clock was exactly 12 hours slow. Commits use the real time taken from an internet server, so their dates are true. The system clock was not changed.
+- Maven failed with a certificate error because Avast antivirus inspects HTTPS traffic. Java now uses the Windows certificate store for these commands. Certificate checks were not turned off.
+- Dropped connections left four photos and one npm package incomplete. A check that opens every image found the photos, and a failed build revealed the package. All were downloaded again.
+
+**Checked by the team:** _nothing yet_
+
+## 2026-12-30: Design sample
+
+**Asked:** Build sign in, menu and dashboard as a finished sample for approval.
+
+**Decided**
+
+| Decision | Why | Other options |
+|---|---|---|
+| Cormorant Garamond for headings, Hanken Grotesk for text | An elegant serif with a clear, readable sans-serif | Fraunces, DM Sans |
+| Darker terracotta and brass for small text | The original shades are too light on ivory to read comfortably | Using the original colours everywhere |
+| Villa built in 3D with Three.js, then photographed from 41 angles that turn when dragged | Real 3D look with no 3D code in the browser. One picture loads at first, the rest only when someone reaches for it. | Live 3D (built first, then rejected, see below), a downloaded model |
+| The menu is a native `<dialog>` | The browser handles Escape, focus and the page behind | A custom panel with hand-written focus handling |
+| Mock data sits behind an `Api` interface | The REST version can replace it without changing the pages | Calling mock data directly from pages |
+
+**Problems and fixes**
+
+- The first version drew the villa live in the browser. On the team laptop (Intel UHD 620) it took 9.5 seconds to appear and froze the page for about 8 of them. It was replaced with pictures of the same model. The longest page pause measured afterwards was under 90 ms at all four screen sizes.
+- On phones the menu button had no name for screen readers, because its label was hidden completely. The screenshot script failed on it, and it was fixed.
+- "New trip" was visible to concierge staff, who may not create trips in the agreed roles. It is now hidden and covered by a test. The server rule comes with the backend.
+- The brief's terracotta and brass measured 3.45:1 and 2.54:1 on ivory. Small text needs 4.5:1, so it uses darker shades that measure at least 5.1:1.
+
+**Checked by AI:** 12 interface tests, 3 backend tests, lint, type check and build. Automated checks at 360, 820, 1366 and 1920 px found no sideways scrolling, small buttons or console errors. Not tested on a real phone or in Safari or Firefox.
+
+**Other notes:** Unsplash refused an automated search request, so the photos were chosen from its normal pages. Each photo's licence and photographer was read from its own page.
+
+**Checked by the team:** _waiting for review_
