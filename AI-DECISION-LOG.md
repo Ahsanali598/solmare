@@ -132,7 +132,7 @@ AI tool: Claude Code (model Claude Opus 5.6), working directly in the repository
 | Decision | Why | Other options |
 |---|---|---|
 | One Vercel project with two services | One address, so cookies stay first-party. Vercel's documentation shows this setup on all plans, as a beta. | Two projects, or Render for the backend |
-| Region Frankfurt for the server | Close to the database, which should be in Frankfurt too | Vercel's default, Washington |
+| Region Dublin for the server (first planned as Frankfurt) | The team created the database in Ireland | Vercel's default, Washington |
 | Sentry's data collection is switched off | The current version collects user, cookie and address data unless told not to | The defaults |
 | Sample accounts are not shown on the real sign-in page | A public password would let anyone in | Printing it on the page |
 

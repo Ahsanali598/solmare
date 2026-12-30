@@ -7,7 +7,7 @@ Never put a password or key in the repository, a chat or a screenshot. Type them
 ## 1. Database: Supabase
 
 1. Sign in at <https://supabase.com/dashboard> and choose **New project**.
-2. Name: `solmare`. Region: **Central EU (Frankfurt)**. Generate the database password and save it. Plan: **Free**.
+2. Name: `solmare`. Region: **West EU (Ireland)**, because `vercel.json` runs the server in Dublin (`dub1`). If you choose another region, change `regions` there to the nearest one. Generate the database password and save it. Plan: **Free**.
 3. When the project is ready, choose **Connect** at the top, then **Session pooler**. Note the host, port `5432`, and the user, which looks like `postgres.abcdefgh`.
 
 Do not use "Direct connection". On the free plan it needs IPv6.
