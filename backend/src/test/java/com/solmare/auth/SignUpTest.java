@@ -104,6 +104,22 @@ class SignUpTest extends ApiTest {
     }
 
     @Test
+    void aNewSamplePasswordWorksAfterARestart() throws Exception {
+        String admin = "{\"email\":\"admin@solmare.example\",\"password\":\"%s\"}";
+        Object before = ReflectionTestUtils.getField(sampleData, "password");
+        ReflectionTestUtils.setField(sampleData, "mode", "daily");
+        ReflectionTestUtils.setField(sampleData, "password", "a new sample password");
+        try {
+            sampleData.run(null);
+        } finally {
+            ReflectionTestUtils.setField(sampleData, "mode", "once");
+            ReflectionTestUtils.setField(sampleData, "password", before);
+        }
+        send(null, "POST", "/api/session", admin.formatted("a new sample password")).andExpect(status().isOk());
+        send(null, "POST", "/api/session", admin.formatted(before)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void theDailyResetKeepsRealAccounts() throws Exception {
         askForCode(EMAIL);
         confirm(EMAIL, lastCode()).andExpect(status().isNoContent());

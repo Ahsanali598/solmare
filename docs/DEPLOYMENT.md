@@ -74,6 +74,10 @@ Without this, the "Create an account" page tells people to ask an admin.
 3. At <https://myaccount.google.com/apppasswords>, make an app password named `Solmare`.
 4. In Vercel, add `MAIL_USER` (the Gmail address) and `MAIL_PASSWORD` (the app password, without spaces), for **Production** only. Then redeploy.
 
+## If you forget the sample password
+
+In Vercel, edit `SAMPLE_PASSWORD`, enter a new one of at least 12 characters, and redeploy. With `SAMPLE_DATA=daily`, it then works for Admin, Operations and Concierge.
+
 ## If the server does not start
 
 `/api/health` then shows `FUNCTION_INVOCATION_FAILED`. Open **Logs** in the Vercel project and look for the last `ERROR`:

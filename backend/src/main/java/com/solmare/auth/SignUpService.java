@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -71,6 +72,9 @@ class SignUpService {
                     "Someone asked for a Solmare account with this email, but it already has one.\n\nSign in, or ask an admin for a new password link. If it wasn’t you, ignore this message.");
             else email.send(to, code + " is your Solmare code",
                     "Your code is " + code + "\n\nIt works for 15 minutes. Never share it.\nIf you didn’t ask for an account, ignore this message.");
+        } catch (MailAuthenticationException e) {
+            log.error("The email account refused MAIL_USER and MAIL_PASSWORD");
+            throw new RuleException("Our email isn’t working right now. Ask an admin for an account.");
         } catch (MailException e) {
             // The message can name the address, so log only the type.
             log.error("Email not sent: {}", e.getClass().getSimpleName());

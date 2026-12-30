@@ -79,12 +79,25 @@ public class SampleData implements ApplicationRunner {
         var loadedOn = db.sql("select max(loaded_on) from sample_data_loads").query(LocalDate.class).optional();
         boolean empty = db.sql("select not exists (select 1 from staff)").query(Boolean.class).single();
         // Never wipes a database that this class did not fill.
-        if (!empty && (loadedOn.isEmpty() || mode.equals("once") || !loadedOn.get().isBefore(today))) return;
+        if (!empty && (loadedOn.isEmpty() || mode.equals("once"))) return;
+        if (!empty && !loadedOn.get().isBefore(today)) {
+            applyChangedPassword();
+            return;
+        }
         if (!empty) wipe();
         load();
         if (!empty) db.sql("insert into staff select * from kept_staff").update();
         db.sql("insert into sample_data_loads values (:today)").param("today", today).update();
         log.info("Sample data loaded");
+    }
+
+    /** A new SAMPLE_PASSWORD works after a restart, without waiting for the next daily reset. */
+    private void applyChangedPassword() {
+        var current = db.sql("select password_hash from staff where email = 'admin@solmare.example' and password_hash is not null").query(String.class).optional();
+        if (current.isPresent() && passwords.matches(password, current.get())) return;
+        db.sql("update staff set password_hash = :hash, sessions_valid_from = now() where email in ('admin@solmare.example', 'operations@solmare.example', 'concierge@solmare.example')")
+                .param("hash", passwords.encode(password)).update();
+        log.info("Sample password changed");
     }
 
     private void wipe() {

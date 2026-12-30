@@ -179,3 +179,5 @@ AI tool: Claude Code (model Claude Opus 5.6), working directly in the repository
 **Checked by AI:** 67 backend and 55 frontend tests. All pages at phone and laptop size. **Not tested yet:** a real email.
 
 **Checked by the team:** the missing buttons and account creation were reported by a team member. The new pages are _waiting for review_.
+
+**Later the same day:** the team forgot the sample password. A new `SAMPLE_PASSWORD` worked only after the next daily reset, which the AI had overlooked. It now works after a redeploy. The password is still not shown on the page, because anyone could then sign in as admin.
